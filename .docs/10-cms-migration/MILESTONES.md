@@ -23,15 +23,16 @@
 
 ---
 
-## Issue #2 / Milestone 2: Thiết kế 11 Sanity Schemas & Validation chống vỡ UI
+## Issue #2 / Milestone 2: Thiết kế Sanity Schemas (Tái cấu trúc chuẩn UUID, Blog & Auto-Curriculum)
 - **Nhánh**: `feat/cms-02-sanity-schemas`
-- **Trạng thái**: ⚪ Chờ
+- **Trạng thái**: ✅ Hoàn tất (Chờ Review & Test Postman)
 - **Đầu việc**:
-  - [ ] Tạo `sanity/schemaTypes/` khớp 100% với `lib/cms/types.ts`:
-    - `course`, `curriculumModule`, `blogPost`, `studentProject`, `testimonial`, `packagePricing`, `promotion`, `mentor`, `faq`, `trustMetric`, `settings` (Singleton).
-  - [ ] Cài đặt Validation độ dài ký tự (chống tràn layout Frontend) và `hotspot: true` cho ảnh Blog/Thumbnail.
-  - [ ] Cấu hình Structure Builder để nhóm danh mục gọn gàng trên `/studio` (ghim `Settings` ở trên cùng dạng Singleton).
-  - [ ] Cung cấp bộ Postman GROQ Query API (`GET https://<projectId>.api.sanity.io/v2024-01-01/data/query/production?query=...`) để kiểm thử đọc dữ liệu trực tiếp qua Postman.
+  - [x] Bỏ hoàn toàn trường `id` nhập tay trên tất cả Schemas (dùng `_id` UUID tự động của Sanity).
+  - [x] `courses`: Bổ sung `total_sessions` và `sessions_per_week` (số buổi/tuần).
+  - [x] `curriculum`: Thiết kế 1 Document/Khóa học + Custom Input `CurriculumSessionsInput` tự động đọc `total_sessions` & `sessions_per_week` từ `course`, tự chia tuần và sinh đúng `N` thẻ Buổi học (`week`, `day`, `sessionTitle`, `sessionDesc`, `subContent`), `start_date` nullable.
+  - [x] `blog_categories` & `blog_posts`: Tách bảng danh mục (tạo mới ngay tại chỗ qua `+ Create`), bổ sung `thumbnail` riêng + `cover_image` (Hotspot), dùng `content_markdown` chuẩn Markdown và `author` reference tới `mentor_profiles`.
+  - [x] Tinh gọn `student_projects`, `mentor_profiles`, `testimonials`, `packages_pricing`, `promotions`, `faqs`, `trust_metrics`, `settings` (Singleton).
+  - [x] Cung cấp bộ Postman GROQ Query API (`GET https://<projectId>.api.sanity.io/v2025-01-01/data/query/production?query=...`) để kiểm thử đọc dữ liệu trực tiếp qua Postman.
 
 ---
 
