@@ -38,10 +38,11 @@
 
 ## Issue #3 / Milestone 3: Di chuyển Dữ liệu (Data Migration) sang Sanity
 - **Nhánh**: `feat/cms-03-data-migration`
-- **Trạng thái**: ⚪ Chờ
+- **Trạng thái**: 🟡 Đã tạo script (Chờ token & chạy migrate)
 - **Đầu việc**:
-  - [ ] Viết script `scripts/migrate-to-sanity.ts` đọc dữ liệu chuẩn từ `database/seeders/snapshot.json` (và/hoặc live Google Sheets).
-  - [ ] Tự động upload ảnh tĩnh hiện có lên Sanity Asset CDN và đẩy toàn bộ Courses, Curriculum, Packages, Projects, Testimonials, Blogs, Mentors, FAQs, Settings lên Sanity Dataset `production`.
+  - [x] Viết script `scripts/migrate-to-sanity.mjs` (`npm run cms:migrate`) đọc dữ liệu chuẩn từ `database/seeders/snapshot.json`.
+  - [x] Tự động upload ảnh tĩnh hiện có trong `public/` lên Sanity Asset CDN và đẩy toàn bộ 12 loại dữ liệu (`settings`, `mentor_profiles`, `blog_categories`, `blog_posts`, `courses`, `curriculum`, `packages_pricing`, `promotions`, `student_projects`, `testimonials`, `faqs`, `trust_metrics`) lên Sanity Dataset `production`.
+  - [ ] Thêm `SANITY_API_WRITE_TOKEN` vào `.env.local` và chạy `npm run cms:migrate`.
 
 ---
 
