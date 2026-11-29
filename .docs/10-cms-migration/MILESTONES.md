@@ -1,0 +1,63 @@
+# Lộ trình Refactor CMS sang Sanity (Milestones & Issues)
+
+> **Nguyên tắc an toàn**:
+> - Toàn bộ quá trình phát triển thực hiện trên các nhánh tách biệt (`feat/cms-01` → `feat/cms-05`), **không** sửa trực tiếp trên `main`.
+> - **Leads vẫn 100% lưu về Google Sheets (`DataWithLy_Lead`)** và gửi Email cho Mentor thông qua `/api/leads`.
+> - Sử dụng Feature Flag `CMS_PROVIDER=sheets | sanity` để có thể rollback tức thì về Google Sheets trong 1 giây.
+
+---
+
+## Issue #1 / Milestone 1: Khởi tạo Sanity Project, Studio & Bảo mật RBAC
+- **Nhánh**: `feat/cms-01-sanity-studio`
+- **Trạng thái**: ✅ Hoàn tất (Chờ Review)
+- **Đầu việc**:
+  - [x] Tạo nhánh `feat/cms-01-sanity-studio` từ `main`
+  - [x] Cài đặt `sanity`, `next-sanity`, `@sanity/image-url`, `@portabletext/react`
+  - [x] Thêm `cdn.sanity.io` vào `next.config.ts` (`images.remotePatterns`) và cấu hình tương thích React 19
+  - [x] Cấu hình `sanity/env.ts`, `sanity.config.ts`, `sanity.cli.ts`
+  - [x] Tạo route `app/studio/[[...tool]]/page.tsx` (kèm màn hình hướng dẫn nếu chưa điền `NEXT_PUBLIC_SANITY_PROJECT_ID`)
+  - [x] Cập nhật `.env.example` với các biến môi trường Sanity & `CMS_PROVIDER`
+- **Tiêu chí nghiệm thu (Acceptance Criteria)**:
+  - `npm run typecheck`, `npm run lint`, `npm test`, `npm run build` đều PASS 100%.
+  - Khi điền `NEXT_PUBLIC_SANITY_PROJECT_ID` vào `.env.local`, truy cập `/studio` hiển thị màn hình đăng nhập Sanity Studio (OAuth).
+
+---
+
+## Issue #2 / Milestone 2: Thiết kế 11 Sanity Schemas & Validation chống vỡ UI
+- **Nhánh**: `feat/cms-02-sanity-schemas`
+- **Trạng thái**: ⚪ Chờ
+- **Đầu việc**:
+  - [ ] Tạo `sanity/schemaTypes/` khớp 100% với `lib/cms/types.ts`:
+    - `course`, `curriculumModule`, `blogPost`, `studentProject`, `testimonial`, `packagePricing`, `promotion`, `mentor`, `faq`, `trustMetric`, `settings` (Singleton).
+  - [ ] Cài đặt Validation độ dài ký tự (chống tràn layout Frontend) và `hotspot: true` cho ảnh Blog/Thumbnail.
+  - [ ] Cấu hình Structure Builder để nhóm danh mục gọn gàng trên `/studio` (ghim `Settings` ở trên cùng dạng Singleton).
+  - [ ] Cung cấp bộ Postman GROQ Query API (`GET https://<projectId>.api.sanity.io/v2024-01-01/data/query/production?query=...`) để kiểm thử đọc dữ liệu trực tiếp qua Postman.
+
+---
+
+## Issue #3 / Milestone 3: Di chuyển Dữ liệu (Data Migration) sang Sanity
+- **Nhánh**: `feat/cms-03-data-migration`
+- **Trạng thái**: ⚪ Chờ
+- **Đầu việc**:
+  - [ ] Viết script `scripts/migrate-to-sanity.ts` đọc dữ liệu chuẩn từ `database/seeders/snapshot.json` (và/hoặc live Google Sheets).
+  - [ ] Tự động upload ảnh tĩnh hiện có lên Sanity Asset CDN và đẩy toàn bộ Courses, Curriculum, Packages, Projects, Testimonials, Blogs, Mentors, FAQs, Settings lên Sanity Dataset `production`.
+
+---
+
+## Issue #4 / Milestone 4: Xây dựng `SanityClient` Adapter & Feature Flag
+- **Nhánh**: `feat/cms-04-fetcher-adapter`
+- **Trạng thái**: ⚪ Chờ
+- **Đầu việc**:
+  - [ ] Tạo `lib/cms/sanity-client.ts` (GROQ queries với `useCdn: false` cho server-side + mapper về `lib/cms/types.ts`).
+  - [ ] Tích hợp `CMS_PROVIDER=sanity | sheets` vào `CourseService`, `BlogService`, `MarketingService`.
+  - [ ] Hỗ trợ render Portable Text (`@portabletext/react`) + Markdown fallback ở `app/blog/[slug]/page.tsx`.
+
+---
+
+## Issue #5 / Milestone 5: Bảo mật Webhook Revalidation, Kiểm thử Leads & Go-Live
+- **Nhánh**: `feat/cms-05-webhook-qa`
+- **Trạng thái**: ⚪ Chờ
+- **Đầu việc**:
+  - [ ] Cập nhật `app/api/revalidate/route.ts` xác thực chữ ký HMAC `SANITY_WEBHOOK_SECRET` -> xóa cache tức thì (1–2s sau khi Publish).
+  - [ ] Kiểm thử End-to-End: Sửa nội dung trên `/studio`, đăng Blog mới có ảnh Hotspot, submit Form Lead kiểm tra dữ liệu vẫn đổ về **Google Sheets `DataWithLy_Lead`**.
+  - [ ] Merge vào `main` và bật `CMS_PROVIDER=sanity` trên Vercel Production.
