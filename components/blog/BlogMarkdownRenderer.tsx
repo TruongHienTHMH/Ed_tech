@@ -194,7 +194,28 @@ export default function BlogMarkdownRenderer({
     if (!line.trim()) {
       continue;
     }
-
+    
+    // Image: ![alt](url) hoặc link ảnh trơn (.png/.jpg/.jpeg/.gif/.webp/.svg) nằm riêng 1 dòng
+    const trimmed = line.trim();
+    const mdImage = trimmed.match(/^!\[([^\]]*)\]\(([^)\s]+)\)$/);
+    const bareImage = trimmed.match(/^(https?:\/\/\S+|\/\S+)\.(png|jpe?g|gif|webp|svg)(\?\S*)?$/i);
+    if (mdImage || bareImage) {
+      const src = mdImage ? mdImage[2] : trimmed;
+      const alt = mdImage ? mdImage[1] : "";
+      elements.push(
+        <figure key={`img-${i}`} className="my-6">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt={alt}
+            loading="lazy"
+            className="w-full h-auto rounded-2xl border border-neutral-200"
+          />
+        </figure>
+      );
+      continue;
+    }
+    
     // Regular Paragraph
     elements.push(
       <p key={`p-${i}`} className="text-base sm:text-[17px] text-neutral-700 leading-relaxed my-3">
