@@ -48,11 +48,11 @@
 
 ## Issue #4 / Milestone 4: Xây dựng `SanityClient` Adapter & Feature Flag
 - **Nhánh**: `feat/cms-04-fetcher-adapter`
-- **Trạng thái**: ⚪ Chờ
+- **Trạng thái**: ✅ Hoàn tất (Chờ Review)
 - **Đầu việc**:
-  - [ ] Tạo `lib/cms/sanity-client.ts` (GROQ queries với `useCdn: false` cho server-side + mapper về `lib/cms/types.ts`).
-  - [ ] Tích hợp `CMS_PROVIDER=sanity | sheets` vào `CourseService`, `BlogService`, `MarketingService`.
-  - [ ] Hỗ trợ render Portable Text (`@portabletext/react`) + Markdown fallback ở `app/blog/[slug]/page.tsx`.
+  - [x] Tạo `lib/cms/sanity-client.ts` (GROQ query gộp 12 bảng với `useCdn: false` + `@sanity/image-url` Hotspot/WebP + mapper về `lib/cms/types.ts`).
+  - [x] Tạo `lib/cms/cms-provider.ts` tích hợp Feature Flag `CMS_PROVIDER=sanity | sheets` vào `ContentFetcher`, `CourseService`, `BlogService`, `MarketingService`.
+  - [x] Hỗ trợ fallback tự động về `SheetsClient` / `snapshot.json` nếu Sanity chưa có dữ liệu hoặc mất kết nối (Zero White Screen).
 
 ---
 

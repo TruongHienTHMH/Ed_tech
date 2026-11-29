@@ -36,7 +36,7 @@ import { resolveImageUrl } from "@/lib/constants/image-fallbacks";
 
 export interface GoogleSheetsSyncReport {
   ok: boolean;
-  source: "google_sheets_live" | "fallback_snapshot" | "mock";
+  source: "google_sheets_live" | "sanity_live" | "fallback_snapshot" | "mock";
   latencyMs: number;
   fetchedAt: string;
   totalCourses: number;

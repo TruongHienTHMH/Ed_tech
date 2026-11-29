@@ -25,6 +25,7 @@ import {
   BlogPost,
 } from "./types";
 import { SheetsClient, GoogleSheetsSyncReport } from "./sheets-client";
+import { getCmsSyncReport } from "./cms-provider";
 import { LRUCacheManager } from "./cache";
 import { CourseService } from "@/lib/services/course.service";
 import { BlogService } from "@/lib/services/blog.service";
@@ -48,10 +49,10 @@ export class ContentFetcher {
   }
 
   /**
-   * Fetch Live Data from Google Sheets or serve Fallback Snapshot
+   * Fetch Live Data from active CMS Provider (Sanity or Google Sheets) or serve Fallback Snapshot
    */
   public static async getLiveSyncReport(forceRefresh = false): Promise<GoogleSheetsSyncReport> {
-    return SheetsClient.getLiveSyncReport(forceRefresh);
+    return getCmsSyncReport(forceRefresh);
   }
 
   // ==========================================

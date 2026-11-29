@@ -4,7 +4,7 @@
  */
 
 import { BlogPost } from "@/lib/cms/types";
-import { SheetsClient } from "@/lib/cms/sheets-client";
+import { getCmsSyncReport } from "@/lib/cms/cms-provider";
 import { seedBlogPosts } from "@/data/seed-data";
 
 export class BlogService {
@@ -12,7 +12,7 @@ export class BlogService {
    * Fetch all active blog posts
    */
   public static async getBlogPosts(): Promise<BlogPost[]> {
-    const report = await SheetsClient.getLiveSyncReport();
+    const report = await getCmsSyncReport();
     const posts = (report.blogPosts || []).filter((b) => b.isActive);
     if (posts.length === 0 && seedBlogPosts && seedBlogPosts.length > 0) {
       return seedBlogPosts.filter((b) => b.isActive);
