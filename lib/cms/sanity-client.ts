@@ -248,9 +248,11 @@ export class SanityClient {
       const raw = await client.fetch<RawSanityPayload>(
         COMBINED_GROQ_QUERY,
         {},
-        {
-          next: { tags: ["cms", "sanity"] },
-        }
+        forceRefresh
+          ? { cache: "no-store" }
+          : {
+              next: { tags: ["cms", "sanity"] },
+            }
       );
 
       // If Sanity dataset has no courses yet (e.g. before migration), gracefully fallback

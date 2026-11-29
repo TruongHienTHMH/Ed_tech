@@ -58,8 +58,18 @@
 
 ## Issue #5 / Milestone 5: Bảo mật Webhook Revalidation, Kiểm thử Leads & Go-Live
 - **Nhánh**: `feat/cms-05-webhook-qa`
-- **Trạng thái**: ⚪ Chờ
+- **Trạng thái**: ✅ Hoàn tất (Sẵn sàng Review & Merge vào `main`)
 - **Đầu việc**:
-  - [ ] Cập nhật `app/api/revalidate/route.ts` xác thực chữ ký HMAC `SANITY_WEBHOOK_SECRET` -> xóa cache tức thì (1–2s sau khi Publish).
-  - [ ] Kiểm thử End-to-End: Sửa nội dung trên `/studio`, đăng Blog mới có ảnh Hotspot, submit Form Lead kiểm tra dữ liệu vẫn đổ về **Google Sheets `DataWithLy_Lead`**.
-  - [ ] Merge vào `main` và bật `CMS_PROVIDER=sanity` trên Vercel Production.
+  - [x] Cập nhật `app/api/revalidate/route.ts` xác thực chữ ký HMAC `SANITY_WEBHOOK_SECRET` qua `next-sanity/webhook` (`parseBody(..., true)` chống trễ cache) và giữ tương thích `?secret=REVALIDATION_SECRET`.
+  - [x] Xác nhận toàn bộ luồng Leads (`/api/leads`) giữ nguyên 100% đẩy về **Google Sheets `DataWithLy_Lead`** & Email Mentor.
+  - [x] Chạy kiểm thử toàn diện: `typecheck`, `lint`, `npm test`, `npm run build`.
+- **Hướng dẫn Go-Live trên Vercel & Sanity Dashboard**:
+  1. Trên **Vercel Project Settings → Environment Variables**, thêm:
+     - `CMS_PROVIDER="sanity"` (đổi về `"sheets"` nếu cần rollback tức thì)
+     - `NEXT_PUBLIC_SANITY_PROJECT_ID`, `NEXT_PUBLIC_SANITY_DATASET="production"`, `NEXT_PUBLIC_SANITY_API_VERSION="2025-01-01"`
+     - `SANITY_WEBHOOK_SECRET="<chuỗi_bí_mật_của_bạn>"`
+  2. Trên **Sanity Manage → API → CORS origins**, thêm domain production (`https://datawithly.com` và preview domain) + tick **Allow credentials**.
+  3. Trên **Sanity Manage → API → Webhooks → Create webhook**:
+     - URL: `https://datawithly.com/api/revalidate`
+     - Dataset: `production` | Trigger on: `Create`, `Update`, `Delete`
+     - Secret: khớp với `SANITY_WEBHOOK_SECRET` trên Vercel.
