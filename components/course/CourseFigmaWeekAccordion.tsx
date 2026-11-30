@@ -105,7 +105,6 @@ export default function CourseFigmaWeekAccordion({
       {/* 1. Section Header: Tiêu đề & Subtitle động từ Course */}
       <div className="mb-6">
         <div className="flex items-center gap-3 mb-2">
-          <span className="w-2.5 h-6 bg-[#AF445A] rounded-full inline-block" />
           <h2 className="text-2xl font-bold text-gray-900 tracking-tight" data-node-id="380:1687">
             Chương trình giảng dạy
           </h2>
