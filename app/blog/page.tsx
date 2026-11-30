@@ -48,7 +48,7 @@ export default async function BlogPage() {
               <span className="text-brand-gradient">Data Analytics Thực Chiến</span>
             </h1>
             <p className="text-base sm:text-lg text-neutral-600 max-w-2xl mx-auto leading-relaxed">
-              Tổng hợp những kinh nghiệm đúc kết từ 7+ năm làm việc thực tế tại các doanh nghiệp hàng đầu cùng các bài hướng dẫn chi tiết dành cho người chuyển ngành.
+              Tổng hợp những kinh nghiệm đúc kết từ 5+ năm làm việc thực tế tại các doanh nghiệp hàng đầu cùng các bài hướng dẫn chi tiết dành cho người chuyển ngành.
             </p>
           </div>
         </section>
