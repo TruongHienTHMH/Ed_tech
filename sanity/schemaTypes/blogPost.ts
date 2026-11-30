@@ -66,7 +66,6 @@ export const blogPostType = defineType({
       type: "text",
       rows: 3,
       description: "",
-      validation: (rule) => rule.max(240),
     }),
     defineField({
       name: "excerpt",
