@@ -3,7 +3,7 @@
  * DATAWITHLY LEADS CRM - GOOGLE APPS SCRIPT BUNDLE (LIGHTWEIGHT & SECURE)
  * ==============================================================================
  * Phiên bản: 2.2.0 (DataWithLy Leads CRM Engine)
- * Thời gian đóng gói: 2026-11-25T09:57:06.266Z
+ * Thời gian đóng gói: 2026-11-30T14:19:03.880Z
  * ==============================================================================
  */
 
@@ -75,14 +75,6 @@ var CONFIG = {
 
   LOCK_TIMEOUT_MS: 10000
 };
-
-var COACHING_COURSES_LIST = [
-  "End-to-End Analytics with SQL & Dashboard Design",
-  "SQL for Data Analytics",
-  "Analytical Thinking & Dashboard Design",
-  "Combo SQL & Looker Studio",
-  "Tư vấn lộ trình 1-1"
-];
 
 var ATTENDANCE_COMMITMENTS_LIST = [
   "Tôi chắc chắn",
@@ -279,26 +271,64 @@ function promptSetSharedSecret() {
  * ==============================================================================
  * MODULE 02: KHỞI TẠO BẢNG LEADS CRM (LEADS TABLE SETUP)
  * ==============================================================================
- * Bảng 'leads' 13 cột chuẩn Figma Node 12-3320 kèm Dropdown Selection.
+ * Bảng 'leads' (cột Figma 12-3320 + lịch hẹn + attribution) kèm Dropdown Selection.
  * ==============================================================================
  */
 
-function setupLeadsCrmTable() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var headers = [
-    "submission_id", "timestamp", "name", "phone", "email",
-    "coaching_course", "target_or_goal", "attendance_commitment",
-    "status", "notes", "assigned_to", "source", "updated_at"
-  ];
+/**
+ * Thứ tự 13 cột gốc được giữ nguyên; cột mới chỉ được thêm ở cuối.
+ * Dữ liệu được ghi theo TÊN cột nên có thể kéo/thêm cột trong Sheet mà không lệch.
+ */
+var LEAD_HEADERS = [
+  "submission_id", "timestamp", "name", "phone", "email",
+  "coaching_course", "target_or_goal", "attendance_commitment",
+  "status", "notes", "assigned_to", "source", "updated_at",
+  "preferred_date", "preferred_time_slot",
+  "first_utm_source", "first_utm_medium", "first_utm_campaign", "first_utm_content", "first_utm_term",
+  "first_referrer", "first_landing_page", "first_seen_at",
+  "last_utm_source", "last_utm_medium", "last_utm_campaign", "last_utm_content", "last_utm_term",
+  "last_referrer", "last_landing_page", "last_seen_at",
+  "gclid", "fbclid", "page_url", "cta_id"
+];
 
-  var sheet = ss.getSheetByName("leads");
+function normalizeLeadHeader(header) {
+  return String(header || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+}
+
+/**
+ * Lấy (hoặc tạo) bảng leads và bổ sung header còn thiếu.
+ * An toàn khi gọi từ Web App: không dùng getUi(), không chèn dòng mẫu.
+ */
+function ensureLeadsSheet(ss) {
+  var sheet = ss.getSheetByName("leads") || ss.getSheetByName("leads (private)") || ss.getSheetByName("Leads");
   if (!sheet) {
     sheet = ss.insertSheet("leads");
   }
 
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(headers);
+  var headers = [];
+  if (sheet.getLastRow() > 0) {
+    headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(normalizeLeadHeader);
   }
+
+  var missing = LEAD_HEADERS.filter(function(h) { return headers.indexOf(h) === -1; });
+  if (missing.length > 0) {
+    var start = headers.length + 1;
+    var overflow = start + missing.length - 1 - sheet.getMaxColumns();
+    if (overflow > 0) {
+      sheet.insertColumnsAfter(sheet.getMaxColumns(), overflow);
+    }
+    sheet.getRange(1, start, 1, missing.length).setValues([missing]);
+    headers = headers.concat(missing);
+  }
+
+  return { sheet: sheet, headers: headers };
+}
+
+function setupLeadsCrmTable() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var table = ensureLeadsSheet(ss);
+  var sheet = table.sheet;
+  var headers = table.headers;
 
   var headerRange = sheet.getRange(1, 1, 1, headers.length);
   headerRange
@@ -312,11 +342,8 @@ function setupLeadsCrmTable() {
   sheet.setRowHeight(1, 36);
   sheet.setFrozenRows(1);
 
-  // Dropdown Selection 1: Khóa coaching bạn quan tâm (Figma 12-3320)
-  var courseRule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(COACHING_COURSES_LIST, true)
-    .build();
-  sheet.getRange("F2:F500").setDataValidation(courseRule);
+  // Tên khoá học do CMS quản lý nên cột này không giới hạn bằng dropdown
+  sheet.getRange("F2:F500").clearDataValidations();
 
   // Dropdown Selection 2: Cam kết xuất hiện đúng giờ (Figma 12-3320)
   var attendanceRule = SpreadsheetApp.newDataValidation()
@@ -333,24 +360,6 @@ function setupLeadsCrmTable() {
   // Định dạng Plain Text cho cột Số điện thoại để không mất số 0
   sheet.getRange("D2:D500").setNumberFormat("@");
 
-  if (sheet.getLastRow() === 1) {
-    sheet.appendRow([
-      "sub_sample_figma_001",
-      new Date().toISOString(),
-      "Nguyễn Hoàng Nam",
-      "'0912345678",
-      "nam.hoang@gmail.com",
-      "SQL for Data Analytics",
-      "Chuyển ngành sang Data Analyst trong 3 tháng tới",
-      "Tôi chắc chắn",
-      "NEW",
-      "Học viên mong muốn học ca tối thứ 3 - thứ 5",
-      "Mentor Hứa Thảo Lý",
-      "homepage_consultation_form",
-      new Date().toISOString()
-    ]);
-  }
-
   // Xóa Sheet1 mặc định nếu có
   var sheet1 = ss.getSheetByName("Sheet1") || ss.getSheetByName("Trang tính1");
   if (sheet1 && ss.getSheets().length > 1) {
@@ -359,7 +368,7 @@ function setupLeadsCrmTable() {
 
   SpreadsheetApp.getUi().alert(
     "🎉 Khởi Tạo Thành Công!",
-    "Đã thiết lập bảng 'leads' 13 cột chuẩn Figma Node 12-3320 với các Dropdown Selection chuyên biệt cho Tuyển sinh!",
+    "Bảng leads đã sẵn sàng (đã bổ sung các cột còn thiếu, không xoá dữ liệu cũ).",
     SpreadsheetApp.getUi().ButtonSet.OK
   );
 
@@ -391,6 +400,43 @@ function sanitizeFormula(val) {
     return "'" + str;
   }
   return str;
+}
+
+function jsonResponse(body) {
+  return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Bỏ dấu nháy đơn dùng để ép kiểu text trong Sheets */
+function stripTextPrefix(val) {
+  return String(val === null || val === undefined ? "" : val).trim().replace(/^'+/, "");
+}
+
+function hasSubmission(table, submissionId) {
+  var lastRow = table.sheet.getLastRow();
+  var col = table.headers.indexOf("submission_id");
+  var target = stripTextPrefix(submissionId);
+  if (!target || col === -1 || lastRow <= 1) return false;
+
+  return table.sheet.getRange(2, col + 1, lastRow - 1, 1).getValues().some(function(row) {
+    return stripTextPrefix(row[0]) === target;
+  });
+}
+
+function buildLeadRecord(payload) {
+  var record = {};
+  LEAD_HEADERS.forEach(function(h) { record[h] = sanitizeFormula(payload[h]); });
+
+  var phone = stripTextPrefix(payload.phone);
+  record.submission_id = sanitizeFormula(payload.submission_id || Utilities.getUuid());
+  record.timestamp = payload.client_submitted_at || new Date().toISOString();
+  record.phone = phone ? "'" + phone : "";
+  record.coaching_course = sanitizeFormula(payload.course_name || payload.coaching_course || payload.course_id || "Tư vấn chung");
+  record.target_or_goal = sanitizeFormula(payload.target_or_goal || payload.message || "");
+  record.attendance_commitment = sanitizeFormula(payload.attendance_commitment || "Tôi chắc chắn");
+  record.status = sanitizeFormula(payload.status || "NEW");
+  record.source = sanitizeFormula(payload.source || payload.form_id || "website");
+  record.updated_at = new Date().toISOString();
+  return record;
 }
 
 function getSheetRowsAsObjects(sheet) {
@@ -471,7 +517,8 @@ function doPost(e) {
     var payload = JSON.parse(rawData);
 
     var configuredSecret = activeConfig.SHARED_SECRET;
-    if (configuredSecret && configuredSecret.trim() !== "" && payload.secret !== configuredSecret) {
+    // Fail closed: chưa đặt SHARED_SECRET thì từ chối mọi request
+    if (!configuredSecret || !configuredSecret.trim() || payload.secret !== configuredSecret) {
       return ContentService.createTextOutput(JSON.stringify({
         ok: false,
         error: { code: "UNAUTHORIZED", message: "Yêu cầu mã secret xác thực hợp lệ." }
@@ -484,36 +531,22 @@ function doPost(e) {
 
     // 1. TIẾP NHẬN LEAD MỚI (submit_lead)
     if (action === "submit_lead") {
-      if (!sheet) {
-        sheet = setupLeadsCrmTable();
+      var table = ensureLeadsSheet(ss);
+
+      // Chống trùng: kiểm tra và ghi trong cùng một khoá
+      if (hasSubmission(table, payload.submission_id)) {
+        return jsonResponse({ ok: true, submissionId: payload.submission_id, status: "duplicate" });
       }
 
-      var timestamp = payload.client_submitted_at || new Date().toISOString();
-      var safePhone = payload.phone ? ("'" + payload.phone.toString().trim().replace(/^[=+\-@\t\r]+/, "")) : "";
-      var coachingCourse = sanitizeFormula(payload.course_name || payload.interested_courses || payload.course_id || "SQL for Data Analytics");
-      var targetOrGoal = sanitizeFormula(payload.message || payload.target_or_goal || "");
-      var attendanceCommit = sanitizeFormula(payload.attendance_commitment || "Tôi chắc chắn");
-      var statusVal = sanitizeFormula(payload.status || "NEW");
-      var notesVal = sanitizeFormula(payload.notes || "");
-      var assignedToVal = sanitizeFormula(payload.assigned_to || "");
-      var sourceVal = sanitizeFormula(payload.source || payload.form_id || "website");
-      var updatedAt = new Date().toISOString();
+      var record = buildLeadRecord(payload);
+      table.sheet.appendRow(table.headers.map(function(h) {
+        return Object.prototype.hasOwnProperty.call(record, h) ? record[h] : "";
+      }));
 
-      sheet.appendRow([
-        sanitizeFormula(payload.submission_id || Utilities.getUuid()),
-        timestamp,
-        sanitizeFormula(payload.name || ""),
-        safePhone,
-        sanitizeFormula(payload.email || ""),
-        coachingCourse,
-        targetOrGoal,
-        attendanceCommit,
-        statusVal,
-        notesVal,
-        assignedToVal,
-        sourceVal,
-        updatedAt
-      ]);
+      // Nhả khoá trước khi gửi thông báo để các lead khác không phải chờ email
+      SpreadsheetApp.flush();
+      lock.releaseLock();
+      hasLock = false;
 
       if (activeConfig.TELEGRAM_BOT_TOKEN && activeConfig.TELEGRAM_CHAT_ID) {
         sendTelegramNotification(payload);
@@ -525,11 +558,7 @@ function doPost(e) {
         console.warn("Lỗi gửi email lead:", mailErr);
       }
 
-      return ContentService.createTextOutput(JSON.stringify({
-        ok: true,
-        submissionId: payload.submission_id,
-        status: "stored"
-      })).setMimeType(ContentService.MimeType.JSON);
+      return jsonResponse({ ok: true, submissionId: payload.submission_id, status: "stored" });
     }
 
     // 2. TRUY VẤN DANH SÁCH LEADS (get_leads)
@@ -643,7 +672,7 @@ function doPost(e) {
       error: { code: "SERVER_ERROR", message: err.toString() }
     })).setMimeType(ContentService.MimeType.JSON);
   } finally {
-    lock.releaseLock();
+    if (hasLock) lock.releaseLock();
   }
 }
 
@@ -663,17 +692,39 @@ function doPost(e) {
  * ==============================================================================
  */
 
+/** Escape dữ liệu người dùng trước khi chèn vào email HTML */
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function sendLeadEmails(payload) {
   if (!payload) return;
 
   var leadName = payload.name || "Học viên";
-  var leadPhone = payload.phone || "Chưa cung cấp";
+  var leadPhone = String(payload.phone || "").replace(/^'+/, "") || "Chưa cung cấp";
   var leadEmail = payload.email || "";
   var courseName = payload.course_name || payload.interested_courses || "Data Analytics";
   var courseId = payload.course_id || "general";
   var message = payload.message || payload.target_or_goal || "Không có";
+  var schedule = [payload.preferred_date, payload.preferred_time_slot].filter(Boolean).join(" - ") || "Chưa chọn";
   var timeStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss");
   var zaloUrl = CONFIG.ZALO_CONTACT_URL || "https://zalo.me/0769361960";
+
+  // Tiêu đề email là text thuần; nội dung HTML chỉ dùng bản đã escape
+  var html = {
+    name: escapeHtml(leadName),
+    phone: escapeHtml(leadPhone),
+    email: escapeHtml(leadEmail),
+    courseName: escapeHtml(courseName),
+    courseId: escapeHtml(courseId),
+    message: escapeHtml(message),
+    schedule: escapeHtml(schedule)
+  };
 
   // --- 1. EMAIL GỬI CHO CLIENT (ADMIN / TUYỂN SINH) ---
   var clientRecipients = CONFIG.CLIENT_NOTIFICATION_EMAILS;
@@ -687,11 +738,12 @@ function sendLeadEmails(payload) {
       "<div style='padding: 20px; background: #FFFFFF;'>",
       "<p style='font-size: 14px; color: #374151;'>Hệ thống vừa tiếp nhận một lượt đăng ký tư vấn mới từ website DataWithLy:</p>",
       "<table style='width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px;'>",
-      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold; width: 35%;'>Họ và tên:</td><td style='padding: 10px; border: 1px solid #E5E7EB; color: #111827;'>" + leadName + "</td></tr>",
-      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Số điện thoại:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'><a href='tel:" + leadPhone + "' style='color: #8B1D2C; font-weight: bold; text-decoration: none;'>" + leadPhone + "</a> (Bấm để gọi)</td></tr>",
-      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Email:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'><a href='mailto:" + leadEmail + "' style='color: #2563EB; text-decoration: none;'>" + leadEmail + "</a></td></tr>",
-      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Khóa học quan tâm:</td><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold; color: #784080;'>" + courseName + " (" + courseId + ")</td></tr>",
-      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Lời nhắn / Ghi chú:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'>" + message + "</td></tr>",
+      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold; width: 35%;'>Họ và tên:</td><td style='padding: 10px; border: 1px solid #E5E7EB; color: #111827;'>" + html.name + "</td></tr>",
+      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Số điện thoại:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'><a href='tel:" + html.phone + "' style='color: #8B1D2C; font-weight: bold; text-decoration: none;'>" + html.phone + "</a> (Bấm để gọi)</td></tr>",
+      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Email:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'><a href='mailto:" + html.email + "' style='color: #2563EB; text-decoration: none;'>" + html.email + "</a></td></tr>",
+      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Khóa học quan tâm:</td><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold; color: #784080;'>" + html.courseName + " (" + html.courseId + ")</td></tr>",
+      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Lịch hẹn mong muốn:</td><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>" + html.schedule + "</td></tr>",
+      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Lời nhắn / Ghi chú:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'>" + html.message + "</td></tr>",
       "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Thời gian đăng ký:</td><td style='padding: 10px; border: 1px solid #E5E7EB; color: #6B7280;'>" + timeStr + "</td></tr>",
       "</table>",
       "<div style='margin-top: 20px; padding: 12px; background: #FEF3C7; border-left: 4px solid #F59E0B; border-radius: 4px; font-size: 13px; color: #92400E;'>",
@@ -727,9 +779,9 @@ function sendLeadEmails(payload) {
       "<p style='margin: 5px 0 0 0; font-size: 14px; opacity: 0.9;'>Nền tảng đào tạo Data Analytics thực chiến cùng Mentor Hứa Thảo Lý</p>",
       "</div>",
       "<div style='padding: 24px; background: #FFFFFF; line-height: 1.6; color: #374151;'>",
-      "<p>Chào <strong>" + leadName + "</strong>,</p>",
-      "<p>Cảm ơn bạn đã quan tâm và đăng ký tư vấn khóa học <strong>" + courseName + "</strong> tại DataWithLy.</p>",
-      "<p>Cô Ly và đội ngũ trợ giảng đã nhận được thông tin của bạn. Trong vòng <strong>15 - 30 phút tới</strong> (trong giờ làm việc), Mentor sẽ trực tiếp liên hệ qua số điện thoại/Zalo <strong>" + leadPhone + "</strong> để trao đổi chi tiết về định hướng và lộ trình học tập phù hợp nhất với bạn.</p>",
+      "<p>Chào <strong>" + html.name + "</strong>,</p>",
+      "<p>Cảm ơn bạn đã quan tâm và đăng ký tư vấn khóa học <strong>" + html.courseName + "</strong> tại DataWithLy.</p>",
+      "<p>Cô Ly và đội ngũ trợ giảng đã nhận được thông tin của bạn. Trong vòng <strong>15 - 30 phút tới</strong> (trong giờ làm việc), Mentor sẽ trực tiếp liên hệ qua số điện thoại/Zalo <strong>" + html.phone + "</strong> để trao đổi chi tiết về định hướng và lộ trình học tập phù hợp nhất với bạn.</p>",
       "<div style='margin: 25px 0; text-align: center;'>",
       "<a href='" + zaloUrl + "' style='background: #0068FF; color: #FFFFFF; padding: 12px 24px; font-size: 15px; font-weight: bold; text-decoration: none; border-radius: 6px; display: inline-block;'>💬 Kết nối Zalo trực tiếp với Mentor ngay</a>",
       "</div>",
@@ -747,7 +799,7 @@ function sendLeadEmails(payload) {
         htmlBody: studentHtml,
       });
     } catch (err2) {
-      console.error("Lỗi khi gửi email cảm ơn học viên (" + leadEmail + "):", err2);
+      console.error("Lỗi khi gửi email cảm ơn học viên (" + html.email + "):", err2);
     }
   }
 }
@@ -759,6 +811,7 @@ function sendTelegramNotification(payload) {
       "📞 *Số điện thoại:* `" + (payload.phone || "N/A") + "`\n" +
       "📧 *Email:* " + (payload.email || "N/A") + "\n" +
       "📚 *Khóa học:* " + (payload.course_name || "Tư vấn chung") + "\n" +
+      "🗓 *Lịch hẹn:* " + ([payload.preferred_date, payload.preferred_time_slot].filter(Boolean).join(" - ") || "Chưa chọn") + "\n" +
       "💬 *Ghi chú:* " + (payload.message || "Không có");
 
     var url = "https://api.telegram.org/bot" + CONFIG.TELEGRAM_BOT_TOKEN + "/sendMessage";

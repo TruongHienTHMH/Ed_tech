@@ -19,16 +19,45 @@ export const packagePricingType = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: "package_type",
+      title: "Loại gói",
+      type: "string",
+      options: { list: [{ title: "Combo", value: "combo" }] },
+      initialValue: "combo",
+      description: "Giá khoá lẻ được lấy trực tiếp từ mục Khóa học, không cần tạo gói lẻ.",
+    }),
+    defineField({
+      name: "course",
+      title: "Khóa học combo (dùng khi bấm đăng ký)",
+      type: "reference",
+      to: [{ type: "courses" }],
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          context.document?.package_type === "combo" && !value ? "Hãy chọn khóa học combo" : true
+        ),
+    }),
+    defineField({
+      name: "included_courses",
+      title: "Các khóa lẻ trong combo",
+      type: "array",
+      of: [{ type: "reference", to: [{ type: "courses" }] }],
+      description: "Giá gốc combo = tổng học phí ưu đãi của các khóa này. Mức tiết kiệm được tự tính.",
+      validation: (rule) =>
+        rule.unique().custom((value, context) =>
+          context.document?.package_type === "combo" && !value?.length ? "Hãy chọn ít nhất 1 khóa lẻ" : true
+        ),
+    }),
+    defineField({
       name: "original_price",
       title: "Giá gốc (VNĐ)",
       type: "number",
-      validation: (rule) => rule.required().min(0),
+      hidden: true,
     }),
     defineField({
       name: "sale_price",
-      title: "Giá ưu đãi (VNĐ)",
+      title: "Giá bán combo (VNĐ)",
       type: "number",
-      validation: (rule) => rule.required().min(0),
+      validation: (rule) => rule.required().positive(),
     }),
     defineField({
       name: "badge",

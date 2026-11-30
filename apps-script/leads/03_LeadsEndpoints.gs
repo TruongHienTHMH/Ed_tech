@@ -20,6 +20,43 @@ function sanitizeFormula(val) {
   return str;
 }
 
+function jsonResponse(body) {
+  return ContentService.createTextOutput(JSON.stringify(body)).setMimeType(ContentService.MimeType.JSON);
+}
+
+/** Bỏ dấu nháy đơn dùng để ép kiểu text trong Sheets */
+function stripTextPrefix(val) {
+  return String(val === null || val === undefined ? "" : val).trim().replace(/^'+/, "");
+}
+
+function hasSubmission(table, submissionId) {
+  var lastRow = table.sheet.getLastRow();
+  var col = table.headers.indexOf("submission_id");
+  var target = stripTextPrefix(submissionId);
+  if (!target || col === -1 || lastRow <= 1) return false;
+
+  return table.sheet.getRange(2, col + 1, lastRow - 1, 1).getValues().some(function(row) {
+    return stripTextPrefix(row[0]) === target;
+  });
+}
+
+function buildLeadRecord(payload) {
+  var record = {};
+  LEAD_HEADERS.forEach(function(h) { record[h] = sanitizeFormula(payload[h]); });
+
+  var phone = stripTextPrefix(payload.phone);
+  record.submission_id = sanitizeFormula(payload.submission_id || Utilities.getUuid());
+  record.timestamp = payload.client_submitted_at || new Date().toISOString();
+  record.phone = phone ? "'" + phone : "";
+  record.coaching_course = sanitizeFormula(payload.course_name || payload.coaching_course || payload.course_id || "Tư vấn chung");
+  record.target_or_goal = sanitizeFormula(payload.target_or_goal || payload.message || "");
+  record.attendance_commitment = sanitizeFormula(payload.attendance_commitment || "Tôi chắc chắn");
+  record.status = sanitizeFormula(payload.status || "NEW");
+  record.source = sanitizeFormula(payload.source || payload.form_id || "website");
+  record.updated_at = new Date().toISOString();
+  return record;
+}
+
 function getSheetRowsAsObjects(sheet) {
   var data = sheet.getDataRange().getValues();
   if (!data || data.length < 2) return [];
@@ -98,7 +135,8 @@ function doPost(e) {
     var payload = JSON.parse(rawData);
 
     var configuredSecret = activeConfig.SHARED_SECRET;
-    if (configuredSecret && configuredSecret.trim() !== "" && payload.secret !== configuredSecret) {
+    // Fail closed: chưa đặt SHARED_SECRET thì từ chối mọi request
+    if (!configuredSecret || !configuredSecret.trim() || payload.secret !== configuredSecret) {
       return ContentService.createTextOutput(JSON.stringify({
         ok: false,
         error: { code: "UNAUTHORIZED", message: "Yêu cầu mã secret xác thực hợp lệ." }
@@ -111,36 +149,22 @@ function doPost(e) {
 
     // 1. TIẾP NHẬN LEAD MỚI (submit_lead)
     if (action === "submit_lead") {
-      if (!sheet) {
-        sheet = setupLeadsCrmTable();
+      var table = ensureLeadsSheet(ss);
+
+      // Chống trùng: kiểm tra và ghi trong cùng một khoá
+      if (hasSubmission(table, payload.submission_id)) {
+        return jsonResponse({ ok: true, submissionId: payload.submission_id, status: "duplicate" });
       }
 
-      var timestamp = payload.client_submitted_at || new Date().toISOString();
-      var safePhone = payload.phone ? ("'" + payload.phone.toString().trim().replace(/^[=+\-@\t\r]+/, "")) : "";
-      var coachingCourse = sanitizeFormula(payload.course_name || payload.interested_courses || payload.course_id || "SQL for Data Analytics");
-      var targetOrGoal = sanitizeFormula(payload.message || payload.target_or_goal || "");
-      var attendanceCommit = sanitizeFormula(payload.attendance_commitment || "Tôi chắc chắn");
-      var statusVal = sanitizeFormula(payload.status || "NEW");
-      var notesVal = sanitizeFormula(payload.notes || "");
-      var assignedToVal = sanitizeFormula(payload.assigned_to || "");
-      var sourceVal = sanitizeFormula(payload.source || payload.form_id || "website");
-      var updatedAt = new Date().toISOString();
+      var record = buildLeadRecord(payload);
+      table.sheet.appendRow(table.headers.map(function(h) {
+        return Object.prototype.hasOwnProperty.call(record, h) ? record[h] : "";
+      }));
 
-      sheet.appendRow([
-        sanitizeFormula(payload.submission_id || Utilities.getUuid()),
-        timestamp,
-        sanitizeFormula(payload.name || ""),
-        safePhone,
-        sanitizeFormula(payload.email || ""),
-        coachingCourse,
-        targetOrGoal,
-        attendanceCommit,
-        statusVal,
-        notesVal,
-        assignedToVal,
-        sourceVal,
-        updatedAt
-      ]);
+      // Nhả khoá trước khi gửi thông báo để các lead khác không phải chờ email
+      SpreadsheetApp.flush();
+      lock.releaseLock();
+      hasLock = false;
 
       if (activeConfig.TELEGRAM_BOT_TOKEN && activeConfig.TELEGRAM_CHAT_ID) {
         sendTelegramNotification(payload);
@@ -152,11 +176,7 @@ function doPost(e) {
         console.warn("Lỗi gửi email lead:", mailErr);
       }
 
-      return ContentService.createTextOutput(JSON.stringify({
-        ok: true,
-        submissionId: payload.submission_id,
-        status: "stored"
-      })).setMimeType(ContentService.MimeType.JSON);
+      return jsonResponse({ ok: true, submissionId: payload.submission_id, status: "stored" });
     }
 
     // 2. TRUY VẤN DANH SÁCH LEADS (get_leads)
@@ -270,6 +290,6 @@ function doPost(e) {
       error: { code: "SERVER_ERROR", message: err.toString() }
     })).setMimeType(ContentService.MimeType.JSON);
   } finally {
-    lock.releaseLock();
+    if (hasLock) lock.releaseLock();
   }
 }

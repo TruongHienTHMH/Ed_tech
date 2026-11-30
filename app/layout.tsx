@@ -6,6 +6,7 @@ import AttributionTracker from "@/components/analytics/AttributionTracker";
 import LeadModalManager from "@/components/forms/LeadModalManager";
 import QueryProvider from "@/components/providers/QueryProvider";
 import SyncNotifier from "@/components/common/SyncNotifier";
+import { ContentFetcher } from "@/lib/cms/content-fetcher";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://datawithly.com"),
@@ -14,11 +15,16 @@ export const metadata: Metadata = {
     "Đồng hành cùng mentor có hơn 5 năm kinh nghiệm tại MoMo, Tiki, từ kiến thức nền tảng đến thực hành giải quyết bài toán dữ liệu",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Danh sách khoá cho form đăng ký. CMS lỗi thì form vẫn nhận lead dạng tư vấn chung.
+  const leadCourses = (await ContentFetcher.getCourses().catch(() => []))
+    .toSorted((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    .map(({ id, slug, title }) => ({ id, slug, title }));
+
   return (
     <html lang="vi" className="h-full antialiased">
       <head>
@@ -36,7 +42,7 @@ export default function RootLayout({
           <GoogleTagManager />
           <AttributionTracker />
           {children}
-          <LeadModalManager />
+          <LeadModalManager courses={leadCourses} />
         </QueryProvider>
       </body>
     </html>

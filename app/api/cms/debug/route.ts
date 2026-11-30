@@ -1,9 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { SheetsClient } from "@/lib/cms/sheets-client";
+import { requireAdmin } from "@/lib/security/admin-auth";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const denied = requireAdmin(request);
+  if (denied) return denied;
+
   try {
     const diagnostic = await SheetsClient.diagnoseConnection();
 

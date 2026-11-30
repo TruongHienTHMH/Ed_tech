@@ -15,7 +15,7 @@ Tài liệu này cung cấp toàn bộ quy trình đưa dự án **DataWithLy (e
 
 | Property (Khóa) | Value (Giá trị) | Ghi chú |
 | :--- | :--- | :--- |
-| `SHARED_SECRET` | `96e77022e0f8c18c7da95b88b2be38810aa205e2c452e70cad121272bc3d03dd` | Mã bí mật xác thực giữa Next.js và Apps Script |
+| `SHARED_SECRET` | `<your_random_secret>` | Mã bí mật xác thực giữa Next.js và Apps Script |
 | `CLIENT_NOTIFICATION_EMAILS` | `lyhuathithao@gmail.com` | Email nhận thông báo khi có Lead mới đăng ký |
 | `ZALO_CONTACT_URL` | `https://zalo.me/0934938431` | Link nút Zalo trong email gửi học viên |
 
@@ -30,14 +30,15 @@ Khi tạo Project trên Vercel (hoặc vào **Project Settings -> Environment Va
 | Tên Biến Môi Trường | Giá Trị Thực Tế | Environment |
 | :--- | :--- | :--- |
 | `NEXT_PUBLIC_APP_URL` | `https://your-domain.vercel.app` *(hoặc domain riêng)* | Production, Preview |
-| `GOOGLE_APPS_SCRIPT_CMS_URL` | `https://script.google.com/macros/s/AKfycby6Vm6PzDTYBx7yyiVceoIWywP0iunsD4B5rBSa51tFyZMcuJ1Rhv4GZZhASyXr5bgo/exec` | Production, Preview |
-| `GOOGLE_APPS_SCRIPT_CMS_SECRET` | `96e77022e0f8c18c7da95b88b2be38810aa205e2c452e70cad121272bc3d03dd` | Production, Preview |
-| `GOOGLE_APPS_SCRIPT_LEADS_URL` | `https://script.google.com/macros/s/AKfycby6Vm6PzDTYBx7yyiVceoIWywP0iunsD4B5rBSa51tFyZMcuJ1Rhv4GZZhASyXr5bgo/exec` | Production, Preview |
-| `GOOGLE_APPS_SCRIPT_LEADS_SECRET` | `96e77022e0f8c18c7da95b88b2be38810aa205e2c452e70cad121272bc3d03dd` | Production, Preview |
+| `GOOGLE_APPS_SCRIPT_CMS_URL` | `https://script.google.com/macros/s/<your_deployment_id>/exec` | Production, Preview |
+| `GOOGLE_APPS_SCRIPT_CMS_SECRET` | `<your_random_secret>` | Production, Preview |
+| `GOOGLE_APPS_SCRIPT_LEADS_URL` | `https://script.google.com/macros/s/<your_deployment_id>/exec` | Production, Preview |
+| `GOOGLE_APPS_SCRIPT_LEADS_SECRET` | `<your_random_secret>` | Production, Preview |
 | `LEADS_SPREADSHEET_ID` | `1_ed_da_tech_leads_private_spreadsheet_id` | Production, Preview |
-| `GOOGLE_APPS_SCRIPT_URL` | `https://script.google.com/macros/s/AKfycby6Vm6PzDTYBx7yyiVceoIWywP0iunsD4B5rBSa51tFyZMcuJ1Rhv4GZZhASyXr5bgo/exec` | Production, Preview |
-| `GOOGLE_APPS_SCRIPT_SECRET` | `96e77022e0f8c18c7da95b88b2be38810aa205e2c452e70cad121272bc3d03dd` | Production, Preview |
-| `REVALIDATION_SECRET` | `datawithly_secure_reval_token_2026` | Production, Preview |
+| `GOOGLE_APPS_SCRIPT_URL` | `https://script.google.com/macros/s/<your_deployment_id>/exec` | Production, Preview |
+| `GOOGLE_APPS_SCRIPT_SECRET` | `<your_random_secret>` | Production, Preview |
+| `REVALIDATION_SECRET` | `<your_revalidation_secret>` | Production, Preview |
+| `ADMIN_SECRET` | `<your_random_secret>` | Production, Preview |
 | `STORAGE_PROVIDER` | `local` | Production, Preview |
 | `NEXT_PUBLIC_GTM_ID` | `GTM-XXXXXXX` | Production, Preview |
 
@@ -78,7 +79,7 @@ Khi tạo Project trên Vercel (hoặc vào **Project Settings -> Environment Va
 1. Trong file Google Sheets CMS, vào tab `settings`.
 2. Điền khóa `revalidation_url` với giá trị:
    ```
-   https://<your-vercel-domain>/api/revalidate?secret=datawithly_secure_reval_token_2026
+   https://<your-vercel-domain>/api/revalidate?secret=<your_revalidation_secret>
    ```
 3. Giờ đây, mỗi khi chạy menu **DataWithLy CMS -> Xuất bản thay đổi**, toàn bộ cache của Vercel sẽ tự động được làm mới trong 1 giây mà không cần deploy lại code!
 

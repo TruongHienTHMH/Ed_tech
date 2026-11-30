@@ -107,6 +107,9 @@ const COMBINED_GROQ_QUERY = `{
     "slug": slug.current,
     original_price,
     sale_price,
+    package_type,
+    "courseId": course->slug.current,
+    "includedCourseIds": included_courses[]->slug.current,
     badge,
     features_list,
     is_popular,
@@ -331,6 +334,11 @@ export class SanityClient {
           packageId: slug,
           slug,
           name: String(p.name || ""),
+          packageType: p.package_type === "combo" ? "combo" : "single",
+          courseId: p.courseId ? String(p.courseId) : undefined,
+          includedCourseIds: Array.isArray(p.includedCourseIds)
+            ? p.includedCourseIds.filter(Boolean).map(String)
+            : [],
           originalPrice: orig,
           salePrice: sale,
           originalPriceVnd: orig,

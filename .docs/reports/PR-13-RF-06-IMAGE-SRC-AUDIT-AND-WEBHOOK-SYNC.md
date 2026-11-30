@@ -95,8 +95,8 @@ Milestone RF-06 tập trung giải quyết dứt điểm 2 bài toán quan trọ
 #### 2.5. Google Apps Script Webhook If-Else Thông Minh
 - `apps-script/00_Config.gs`:
   - Bổ sung cấu hình:
-    - `REVALIDATION_PROD_URL`: `"https://datawithly.edu.vn/api/revalidate?secret=datawithly_secure_reval_token_2026"`
-    - `REVALIDATION_LOCAL_URL`: `"http://localhost:3000/api/revalidate?secret=datawithly_secure_reval_token_2026"`
+    - `REVALIDATION_PROD_URL`: `"https://datawithly.edu.vn/api/revalidate?secret=<your_revalidation_secret>"`
+    - `REVALIDATION_LOCAL_URL`: `"http://localhost:3000/api/revalidate?secret=<your_revalidation_secret>"`
     - `ACTIVE_REVALIDATION_ENV`: `"PROD"`
 - `apps-script/03_TablesSetup.gs`:
   - Trong `setupSettingsTab`, bổ sung các khóa cấu hình:

@@ -330,8 +330,15 @@ async function runMigration() {
       _type: "packages_pricing",
       name: p.name,
       slug: { _type: "slug", current: slugVal },
-      original_price: Number(p.originalPriceVnd || 0),
-      sale_price: Number(p.salePriceVnd || 0),
+      original_price: Number(p.originalPrice || 0),
+      sale_price: Number(p.salePrice || 0),
+      package_type: p.packageType || "single",
+      ...(courseIdToDocId.has(p.courseId)
+        ? { course: { _type: "reference", _ref: courseIdToDocId.get(p.courseId) } }
+        : {}),
+      included_courses: (p.includedCourseIds || [])
+        .filter((id) => courseIdToDocId.has(id))
+        .map((id) => ({ _type: "reference", _key: sanitizeId(id), _ref: courseIdToDocId.get(id) })),
       badge: p.badge || "",
       features_list: Array.isArray(p.featuresList) ? p.featuresList : [],
       is_popular: Boolean(p.isPopular),

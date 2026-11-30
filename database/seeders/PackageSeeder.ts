@@ -8,9 +8,12 @@ export class PackageSeeder implements Seeder<PackagePricing> {
         id: "pkg-combo-full",
         packageId: "combo-end-to-end",
         name: "End-to-End Analytics with SQL & Dashboard Design",
+        packageType: "combo",
+        courseId: "end-to-end-analytics",
+        includedCourseIds: ["sql-for-data-analytics", "data-analytical-thinking"],
         originalPrice: 6780000,
         salePrice: 5690000,
-        badge: "Tiết Kiệm 1.080.000đ",
+        badge: "Tiết Kiệm 1.090.000đ",
         featuresList: [
           "Trọn bộ 2 khóa học: SQL Thực Chiến + Data Thinking",
           "Tổng cộng 25 buổi học trực tiếp (Live Online)",
@@ -26,6 +29,7 @@ export class PackageSeeder implements Seeder<PackagePricing> {
       {
         id: "pkg-sql-only",
         packageId: "single-sql",
+        packageType: "single",
         name: "Khóa Lẻ: SQL for Data Analytics",
         originalPrice: 3500000,
         salePrice: 2990000,
@@ -43,6 +47,7 @@ export class PackageSeeder implements Seeder<PackagePricing> {
       {
         id: "pkg-thinking-only",
         packageId: "single-thinking",
+        packageType: "single",
         name: "Khóa Lẻ: Analytical Thinking & Dashboard Design",
         originalPrice: 4500000,
         salePrice: 3790000,
