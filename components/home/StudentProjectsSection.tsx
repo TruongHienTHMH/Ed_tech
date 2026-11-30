@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { X } from "@/components/common/Icons";
 import { Badge } from "@/components/common/Badge";
@@ -17,16 +17,36 @@ interface StudentProjectsSectionProps {
 interface DisplayProject {
   id: string;
   image: string;
-  aspect: string;
+  fallbackIdx: number;
 }
 
-export default function StudentProjectsSection({ projects = seedStudentProjects }: StudentProjectsSectionProps) {
+/**
+ * Repeats items enough times so the base set covers wide desktop viewports,
+ * then duplicates the base set once for a pixel-exact seamless 0% -> -50% loop.
+ */
+function buildSeamlessTrack(
+  items: DisplayProject[],
+  minBaseCount = 6
+): {
+  trackItems: DisplayProject[];
+  baseCount: number;
+} {
+  if (items.length === 0) return { trackItems: [], baseCount: 0 };
+  const base: DisplayProject[] = [];
+  while (base.length < minBaseCount) {
+    base.push(...items);
+  }
+  return {
+    trackItems: [...base, ...base],
+    baseCount: base.length,
+  };
+}
+
+export default function StudentProjectsSection({
+  projects = seedStudentProjects,
+}: StudentProjectsSectionProps) {
   const [selectedProject, setSelectedProject] = useState<DisplayProject | null>(null);
-  
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const isUserInteractingRef = useRef(false);
-  const userTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const animFrameRef = useRef<number | null>(null);
+  const [isTouchPaused, setIsTouchPaused] = useState<boolean>(false);
 
   // Khóa cuộn trang khi mở popup modal và hỗ trợ phím Escape
   useEffect(() => {
@@ -55,81 +75,41 @@ export default function StudentProjectsSection({ projects = seedStudentProjects 
     return {
       id: p.id || registryItem?.id || `p-${idx}`,
       image: resolveImageUrl(p.imageUrl || registryItem?.filePath, "project", idx),
-      aspect: registryItem?.aspect || (idx >= 6 ? "tall" : "normal"),
+      fallbackIdx: idx % 9,
     };
   });
 
-  // Tự động kích hoạt hiệu ứng cuộn mượt (Auto Smooth Scroll) nếu > 9 items
-  const shouldAutoScroll = displayProjects.length > 9;
-  const renderProjects = shouldAutoScroll ? [...displayProjects, ...displayProjects] : displayProjects;
+  // Chia dữ liệu thành 3 hàng xen kẽ; nếu dữ liệu ít thì fallback dùng chung displayProjects
+  const rawRow1 = displayProjects.filter((_, idx) => idx % 3 === 0);
+  const rawRow2 = displayProjects.filter((_, idx) => idx % 3 === 1);
+  const rawRow3 = displayProjects.filter((_, idx) => idx % 3 === 2);
 
-  // Chuyển động cuộn trôi êm dịu, liên tục và tự nhiên (Continuous Smooth Drift)
-  useEffect(() => {
-    if (!shouldAutoScroll) return;
+  const rowsConfig = [
+    {
+      key: "row-1",
+      direction: "left" as const,
+      ...buildSeamlessTrack(rawRow1.length > 0 ? rawRow1 : displayProjects, 6),
+    },
+    {
+      key: "row-2",
+      direction: "right" as const,
+      ...buildSeamlessTrack(rawRow2.length > 0 ? rawRow2 : displayProjects, 6),
+    },
+    {
+      key: "row-3",
+      direction: "left" as const,
+      ...buildSeamlessTrack(rawRow3.length > 0 ? rawRow3 : displayProjects, 6),
+    },
+  ];
 
-    const container = scrollContainerRef.current;
-    if (!container) return;
-
-    let lastTime = performance.now();
-    const speed = 0.5;
-
-    const step = (now: number) => {
-      const delta = now - lastTime;
-      lastTime = now;
-
-      if (!isUserInteractingRef.current && container) {
-        container.scrollTop += speed * (delta / 16.67);
-
-        if (container.scrollTop >= container.scrollHeight / 2) {
-          container.scrollTop = container.scrollTop - container.scrollHeight / 2;
-        }
-      }
-
-      animFrameRef.current = requestAnimationFrame(step);
-    };
-
-    animFrameRef.current = requestAnimationFrame(step);
-
-    return () => {
-      if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
-      if (userTimeoutRef.current) clearTimeout(userTimeoutRef.current);
-    };
-  }, [shouldAutoScroll]);
-
-  // Xử lý song song tương tác chuột (Mouse Wheel / Touchpad / Hover)
-  const handleWheel = () => {
-    isUserInteractingRef.current = true;
-    if (userTimeoutRef.current) clearTimeout(userTimeoutRef.current);
-    // Khi người dùng dừng lăn chuột 2 giây, tiếp tục tự động trôi nhẹ nhàng
-    userTimeoutRef.current = setTimeout(() => {
-      isUserInteractingRef.current = false;
-    }, 2000);
-  };
-
-  const handleMouseEnter = () => {
-    isUserInteractingRef.current = true;
-  };
-
-  const handleMouseLeave = () => {
-    if (userTimeoutRef.current) clearTimeout(userTimeoutRef.current);
-    // Khi rời chuột ra ngoài, sau 800ms tiếp tục trôi tự nhiên
-    userTimeoutRef.current = setTimeout(() => {
-      isUserInteractingRef.current = false;
-    }, 800);
-  };
-
-  const handleScroll = () => {
-    const container = scrollContainerRef.current;
-    if (!container || !shouldAutoScroll) return;
-    if (container.scrollTop >= container.scrollHeight / 2) {
-      container.scrollTop = container.scrollTop - container.scrollHeight / 2;
-    }
-  };
+  const isGlobalPaused = isTouchPaused || selectedProject !== null;
 
   return (
-    <section id="projects" className="relative w-full bg-white overflow-hidden scroll-mt-20 sm:scroll-mt-24">
-      {/* Absolute Background SVG (Figma Group 472 / 12:834):
-          Contains top wave (y=0..50), dark zone (y=50..532), and middle wave (y=532..582) */}
+    <section
+      id="projects"
+      className="relative w-full bg-white overflow-hidden scroll-mt-20 sm:scroll-mt-24"
+    >
+      {/* Absolute Background SVG (Figma Group 472 / 12:834) */}
       <div className="absolute -top-[0] left-1/2 -translate-x-1/2 min-w-[1920px] w-full h-[582px] pointer-events-none select-none z-0">
         <Image
           src="/assets/decorations/stu-project-background.svg"
@@ -141,7 +121,7 @@ export default function StudentProjectsSection({ projects = seedStudentProjects 
         />
       </div>
 
-      <div className="relative z-10 max-w-[1200px] mx-auto px-4 sm:px-6 pt-22 sm:pt-26 pb-12 sm:pb-16 flex flex-col items-center">
+      <div className="relative z-10 max-w-[1240px] mx-auto px-4 sm:px-6 pt-22 sm:pt-26 pb-12 sm:pb-16 flex flex-col items-center">
         {/* Badge (Figma Node 12:875) */}
         <div className="mb-3.5">
           <Badge variant="outlinePrimary" size="md">
@@ -154,67 +134,82 @@ export default function StudentProjectsSection({ projects = seedStudentProjects 
           Dự án của học viên qua các khóa học tại LYDATA
         </h2>
 
-        {/* 3x3 Showcase Grid Container with 3D Shadow Depth Overlay on Row 3 */}
+        {/* 3-Row Alternating Infinite Marquee Tracks (Row 1: Left, Row 2: Right, Row 3: Left) */}
         <div
-          className="relative w-full mb-10 sm:mb-12"
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-          onWheel={handleWheel}
+          className="relative w-full mask-marquee-edges space-y-2 sm:space-y-3 mb-6 sm:mb-8"
+          onTouchStart={() => setIsTouchPaused(true)}
+          onTouchEnd={() => setIsTouchPaused(false)}
+          onTouchCancel={() => setIsTouchPaused(false)}
         >
-          {shouldAutoScroll && (
-            <div className="pointer-events-none absolute top-0 inset-x-0 h-10 bg-gradient-to-b from-white/20 to-transparent z-10" />
-          )}
+          {rowsConfig.map((row) => {
+            const durationSec = Math.max(36, row.baseCount * 8);
 
-          <div
-            ref={scrollContainerRef}
-            onScroll={handleScroll}
-            className={shouldAutoScroll ? "max-h-[820px] overflow-y-auto no-scrollbar py-2" : ""}
-          >
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
-              {renderProjects.map((project, idx) => {
-                const uniqueKey = `${project.id}-${idx}`;
-                const isTall = !shouldAutoScroll ? idx >= 6 : (idx % displayProjects.length) >= 6;
+            return (
+              <div key={row.key} className="w-full overflow-hidden py-2">
+                <div
+                  className={
+                    row.direction === "left"
+                      ? "animate-marquee-item"
+                      : "animate-marquee-item-reverse"
+                  }
+                  style={{
+                    ["--marquee-duration" as string]: `${durationSec}s`,
+                    animationPlayState: isGlobalPaused ? "paused" : undefined,
+                  }}
+                >
+                  {row.trackItems.map((project, idx) => {
+                    const uniqueKey = `${row.key}-${project.id}-${idx}`;
 
-                return (
-                  <div key={uniqueKey} className="relative group">
-                    {/* Aura Glow Effect */}
-                    <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#AF445A] via-[#FFC934]/60 to-[#784080] opacity-0 group-hover:opacity-100 blur-md transition-all duration-300 pointer-events-none" />
+                    return (
+                      <div
+                        key={uniqueKey}
+                        className="relative group w-[280px] sm:w-[330px] lg:w-[370px] shrink-0 mr-4 sm:mr-5"
+                      >
+                        {/* Aura Glow Effect */}
+                        <div className="absolute -inset-1 rounded-2xl bg-gradient-to-r from-[#AF445A] via-[#FFC934]/60 to-[#784080] opacity-0 group-hover:opacity-100 blur-md transition-all duration-300 pointer-events-none" />
 
-                    {/* Main Project Card */}
-                    <div
-                      onClick={() => setSelectedProject(project)}
-                      className={`relative rounded-2xl overflow-hidden border-4 border-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] group-hover:shadow-[0_16px_36px_rgba(175,68,90,0.3)] bg-neutral-900 cursor-pointer transform group-hover:-translate-y-1.5 transition-all duration-300 ${
-                        isTall ? "h-[300px] sm:h-[330px] opacity-90 group-hover:opacity-100" : "h-[200px] sm:h-[216px]"
-                      }`}
-                    >
-                      <SafeImage
-                        src={project.image}
-                        fallbackSrc={getFigmaFallback("project", idx % 9)}
-                        alt="project"
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
+                        {/* Main Project Card */}
+                        <div
+                          onClick={() => setSelectedProject(project)}
+                          className="relative h-[190px] sm:h-[220px] rounded-2xl overflow-hidden border-4 border-white shadow-[0_4px_16px_rgba(0,0,0,0.12)] group-hover:shadow-[0_16px_36px_rgba(175,68,90,0.3)] bg-neutral-900 cursor-pointer transform group-hover:-translate-y-1.5 transition-all duration-300"
+                        >
+                          <SafeImage
+                            src={project.image}
+                            fallbackSrc={getFigmaFallback("project", project.fallbackIdx)}
+                            alt="project"
+                            fill
+                            sizes="(max-width: 768px) 280px, (max-width: 1200px) 330px, 370px"
+                            className="object-cover group-hover:scale-105 transition-transform duration-500"
+                          />
 
-                      {/* Hover Overlay: Aura Glow & Popup Zoom Trigger */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4 sm:p-5">
-                        <div className="flex-1 flex items-center justify-center">
-                          <div className="w-11 h-11 rounded-full bg-white/20 backdrop-blur-md border border-white/40 text-white flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-all duration-300 group-hover:bg-[#AF445A]">
-                            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.2}>
-                              <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7" />
-                            </svg>
+                          {/* Hover Overlay: Aura Glow & Popup Zoom Trigger */}
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4 sm:p-5">
+                            <div className="flex-1 flex items-center justify-center">
+                              <div className="w-11 h-11 rounded-full bg-white/20 backdrop-blur-md border border-white/40 text-white flex items-center justify-center shadow-lg transform scale-75 group-hover:scale-100 transition-all duration-300 group-hover:bg-[#AF445A]">
+                                <svg
+                                  className="w-5 h-5 text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                  strokeWidth={2.2}
+                                >
+                                  <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"
+                                  />
+                                </svg>
+                              </div>
+                            </div>
                           </div>
                         </div>
                       </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 3D Depth Shadow Gradient Overlay on Row 3 */}
-          <div className="pointer-events-none absolute bottom-0 inset-x-0 h-28 bg-gradient-to-t from-white via-white/80 to-transparent z-10" />
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
 
@@ -253,7 +248,9 @@ export default function StudentProjectsSection({ projects = seedStudentProjects 
           </div>
 
           <p className="text-white/60 text-xs mt-3 flex items-center gap-1 select-none">
-            <span>Nhấn phím <kbd className="px-1.5 py-0.5 bg-white/10 rounded text-white font-mono">Esc</kbd> hoặc bấm ra ngoài để đóng</span>
+            <span>
+              Nhấn phím <kbd className="px-1.5 py-0.5 bg-white/10 rounded text-white font-mono">Esc</kbd> hoặc bấm ra ngoài để đóng
+            </span>
           </p>
         </div>
       )}
