@@ -55,7 +55,7 @@ const CAREER_MILESTONES = [
     highlight: "",
   },
   {
-    role: "Business & Data Analyst",
+    role: "Data Analyst",
     company: "ACB (Ngân hàng Á Châu)",
     period: "Banking & Financial Services",
     highlight: "",
