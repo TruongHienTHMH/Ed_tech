@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
+import SafeImage from "@/components/common/SafeImage";
 import { ArrowRight } from "@/components/common/Icons";
 import { BlogPost } from "@/lib/cms/types";
 import { seedBlogPosts } from "@/data/seed-data";
@@ -31,7 +31,10 @@ export default function BlogSection({ blogs = seedBlogPosts }: BlogSectionProps)
     title: b.title,
     slug: b.slug || `post-${idx}`,
     excerpt: b.excerpt || b.title,
-    coverImage: b.coverImageUrl || "/assets/figma/71218f0038c8a9ce02ba0e6f6b102fbf63b6953b.png",
+    coverImage:
+      b.thumbnailUrl ||
+      b.coverImageUrl ||
+      "/assets/figma/71218f0038c8a9ce02ba0e6f6b102fbf63b6953b.png",
   }));
 
   const renderBlogCard = (blog: DisplayBlog, keyPrefix: string, isMarquee: boolean) => {
@@ -51,13 +54,14 @@ export default function BlogSection({ blogs = seedBlogPosts }: BlogSectionProps)
         }`}
       >
         <Link href={`/blog/${blog.slug}`} className="block flex-1 flex flex-col justify-between">
-          <div className="relative w-full h-[220px] overflow-hidden">
-            <Image
+          <div className="relative w-full aspect-[16/9] overflow-hidden bg-neutral-50">
+            <SafeImage
               src={blog.coverImage}
               alt={blog.title}
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-              className="object-cover hover:scale-105 transition-transform duration-500"
+              className="object-contain hover:scale-105 transition-transform duration-500"
+              containerClassName="w-full h-full"
             />
           </div>
 

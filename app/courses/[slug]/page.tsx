@@ -8,7 +8,6 @@ import CourseFigmaOverview from "@/components/course/CourseFigmaOverview";
 import CourseFigmaHighlights from "@/components/course/CourseFigmaHighlights";
 import CourseFigmaWeekAccordion from "@/components/course/CourseFigmaWeekAccordion";
 import CourseFigmaStickySidebar from "@/components/course/CourseFigmaStickySidebar";
-import CourseOutcomes from "@/components/course/CourseOutcomes";
 import CourseFaq from "@/components/course/CourseFaq";
 import { CourseService } from "@/lib/services/course.service";
 import { ContentFetcher } from "@/lib/cms/content-fetcher";
@@ -76,11 +75,10 @@ export default async function CourseDetailPage({ params }: PageProps) {
     notFound();
   }
 
-  // Concurrent fetch for courses, curriculum, student projects, FAQs, and settings from Google Sheets
-  const [courses, modules, studentProjects, faqs, settings] = await Promise.all([
+  // Concurrent fetch for courses, curriculum, FAQs, and settings
+  const [courses, modules, faqs, settings] = await Promise.all([
     ContentFetcher.getCourses().catch(() => []),
     CourseService.getCurriculumByCourseId(course.id, course.slug).catch(() => []),
-    ContentFetcher.getStudentProjects().catch(() => []),
     ContentFetcher.getFaqs().catch(() => []),
     ContentFetcher.getSettings().catch(() => undefined),
   ]);
@@ -103,13 +101,10 @@ export default async function CourseDetailPage({ params }: PageProps) {
           <div className="flex flex-col lg:flex-row gap-10 items-start">
             {/* CỘT TRÁI (792px): Khóa học, Điểm nổi bật, Lộ trình tuần, Giảng viên */}
             <div className="w-full lg:w-[792px] shrink-0">
-              {/* 1. Chi tiết khóa học */}
+              {/* 1. Chi tiết khóa học & Sau khóa học làm được gì (Figma Node 12:1926 & 12:1933) */}
               <CourseFigmaOverview course={course} />
 
-              {/* 2. Sau khóa học bạn làm được gì (Nhận dữ liệu từ Google Sheets AppScript) */}
-              <CourseOutcomes outcomes={course.outcomes} projects={studentProjects} />
-
-              {/* 3. Điểm nổi bật */}
+              {/* 2. Điểm nổi bật (Figma Node 12:1939) */}
               <CourseFigmaHighlights />
 
               {/* 4. Chương trình giảng dạy theo tuần (Chuẩn Figma 380:1502) */}

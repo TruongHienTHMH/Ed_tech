@@ -82,9 +82,9 @@ export default function CoursesSection({ courses = seedCourses }: CoursesSection
             >
               {activeCourses.map((course, idx) => (
                 <div key={course.id || idx} className="w-full shrink-0">
-                  <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center mx-8 sm:mx-12 lg:mx-16">
-                    {/* Left Column: Course Details (Figma Frame 1000005346) */}
-                    <div className="lg:col-span-7 flex flex-col gap-6">
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center mx-8 sm:mx-12 lg:mx-16">
+                    {/* Left Column: Course Details (50% width) */}
+                    <div className="flex flex-col gap-6">
                       {/* Badge Status (Figma Button 6) */}
                       <div className="flex items-center">
                         <div className="inline-flex items-center justify-center bg-white border-[1.5px] border-[#AF445A] rounded-[35px] px-5 py-2 shrink-0 shadow-xs">
@@ -146,16 +146,17 @@ export default function CoursesSection({ courses = seedCourses }: CoursesSection
                       </div>
                     </div>
 
-                    {/* Right Column: Thumbnail Showcase (Figma Node 157:858) */}
-                    <div className="lg:col-span-5 relative w-full h-[260px] sm:h-[320px] lg:h-[389px] rounded-[26px] overflow-hidden shadow-2xl border border-white/10 bg-[#151922]">
+                    {/* Right Column: Thumbnail Showcase (50% width, hugs natural image ratio with no gaps) */}
+                    <div className="relative w-full rounded-[24px] overflow-hidden shadow-2xl border border-white/10">
                       <SafeImage
                         src={course.thumbnail}
                         fallbackSrc={getFigmaFallback("course", course.slug || course.id)}
                         alt={course.title}
-                        fill
-                        containerClassName="w-full h-full"
-                        sizes="(max-width: 1024px) 100vw, 570px"
-                        className="object-cover"
+                        width={1200}
+                        height={675}
+                        containerClassName="w-full"
+                        sizes="(max-width: 1024px) 100vw, 560px"
+                        className="w-full h-auto block"
                         priority={idx === 0}
                       />
                     </div>

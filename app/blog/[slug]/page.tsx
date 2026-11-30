@@ -7,7 +7,6 @@ import Footer from "@/components/layout/Footer";
 import FloatingCta from "@/components/layout/FloatingCta";
 import BlogHero from "@/components/blog/BlogHero";
 import SafeImage from "@/components/common/SafeImage";
-import { Clock } from "@/components/common/Icons";
 import ReadingProgressBar from "@/components/blog/ReadingProgressBar";
 import TableOfContents from "@/components/blog/TableOfContents";
 import BlogMarkdownRenderer from "@/components/blog/BlogMarkdownRenderer";
@@ -75,8 +74,6 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     ContentFetcher.getSettings().catch(() => undefined),
   ]);
 
-  const readTime = post.readTimeMinutes || 5;
-
   return (
     <div className="min-h-screen flex flex-col bg-white selection:bg-[#AF445A]/20 selection:text-[#AF445A]">
       {/* 1. Sticky Top Reading Progress Bar */}
@@ -95,30 +92,28 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             {/* Primary Reading Column (8 cols) */}
             <div className="lg:col-span-8 space-y-8">
-              {/* Category & Read Time Badge */}
+              {/* Category Badge */}
               <div className="flex flex-wrap items-center gap-3">
                 <span className="px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-[#8B1D2C]/10 text-[#8B1D2C] border border-[#8B1D2C]/20">
                   {post.category}
                 </span>
-                <div className="flex items-center gap-1.5 text-xs text-neutral-500 font-medium">
-                  <Clock className="w-3.5 h-3.5 text-[#8B1D2C]" />
-                  <span>{readTime} phút đọc</span>
-                </div>
               </div>
 
-              {/* Cover Image 16:9 */}
-              <div className="relative w-full aspect-[16/9] rounded-2xl overflow-hidden shadow-lg border border-neutral-100 bg-neutral-100">
+              {/* Cover Image (hugs natural ratio, full uncropped) */}
+              <div className="relative w-full rounded-2xl overflow-hidden shadow-lg border border-neutral-100">
                 <SafeImage
                   src={
                     post.coverImageUrl ||
+                    post.thumbnailUrl ||
                     "/assets/figma/71218f0038c8a9ce02ba0e6f6b102fbf63b6953b.png"
                   }
                   alt={post.title}
-                  fill
+                  width={1200}
+                  height={675}
                   priority
                   sizes="(max-width: 1024px) 100vw, 800px"
-                  className="object-cover"
-                  containerClassName="w-full h-full"
+                  className="w-full h-auto block"
+                  containerClassName="w-full"
                 />
               </div>
 

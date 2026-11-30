@@ -7,7 +7,6 @@ import AboutHero from "@/components/about/AboutHero";
 import AboutExperience from "@/components/about/AboutExperience";
 import AboutFounder from "@/components/about/AboutFounder";
 import AboutCoreValues from "@/components/about/AboutCoreValues";
-import AboutJourney from "@/components/about/AboutJourney";
 import AboutCta from "@/components/about/AboutCta";
 import { ContentFetcher } from "@/lib/cms/content-fetcher";
 
@@ -63,10 +62,7 @@ export default async function AboutPage() {
         {/* 4. Core Education Pillars */}
         <AboutCoreValues />
 
-        {/* 5. 4-Stage Learning Journey */}
-        <AboutJourney />
-
-        {/* 6. High-Conversion CTA Banner */}
+        {/* 5. High-Conversion CTA Banner */}
         <AboutCta />
       </main>
 

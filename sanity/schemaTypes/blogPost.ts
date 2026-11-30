@@ -36,6 +36,8 @@ export const blogPostType = defineType({
       options: {
         hotspot: true,
       },
+      description:
+        "Chuẩn tỷ lệ 16:9 (1200x675px hoặc 1280x720px), định dạng WebP/JPG/PNG < 500KB. Đặt chữ/logo trong vùng 80% giữa để không bị che bởi badge danh mục.",
       fields: [
         defineField({
           name: "alt",
@@ -51,7 +53,8 @@ export const blogPostType = defineType({
       options: {
         hotspot: true,
       },
-      description: "Nếu bỏ trống sẽ tự dùng Ảnh Thumbnail ở trên.",
+      description:
+        "Nếu bỏ trống sẽ tự dùng Ảnh Thumbnail ở trên. Khuyên dùng ảnh ngang 16:9 hoặc 4:3, rộng tối thiểu 1200px, WebP/JPG/PNG < 500KB.",
       fields: [
         defineField({
           name: "alt",
@@ -79,7 +82,8 @@ export const blogPostType = defineType({
       title: "Nội dung bài viết (Markdown)",
       type: "text",
       rows: 18,
-      description: "Soạn thảo hoặc copy-paste trực tiếp định dạng Markdown (# Heading, **bold**, ```sql ... ```).",
+      description:
+        "Soạn thảo hoặc copy-paste trực tiếp định dạng Markdown (# Heading, **bold**, ```sql ... ```). Ảnh chèn trong bài dùng ![Mô tả](url) — khuyên dùng ảnh ngang rộng >= 800px (WebP/JPG/PNG < 500KB).",
       validation: (rule) => rule.required(),
     }),
     defineField({

@@ -47,7 +47,7 @@ export default function ComboPricingSection({ packages = seedPackages }: ComboPr
           singlePackages[1] || {
             id: "pkg-thinking",
             packageId: "single-thinking",
-            name: "Khóa Data Analytical Thinking",
+            name: "Khoá Analytical Thinking & Dashboard Design",
             featuresList: ["Học cách xác định vấn đề, lựa chọn metrics, phân tích dữ liệu."],
             salePrice: 3790000,
           },

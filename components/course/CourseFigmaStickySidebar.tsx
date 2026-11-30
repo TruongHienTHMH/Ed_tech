@@ -64,14 +64,16 @@ export default function CourseFigmaStickySidebar({
     <aside className="w-full lg:w-[384px] shrink-0 lg:sticky lg:top-24 lg:self-start z-20">
       {/* Khung Sidebar chuẩn 4-point grid: p-5 (20px), rounded-2xl (16px), loại bỏ hoàn toàn scrollbar */}
       <div className="bg-white border border-[#EFE5E7] rounded-2xl p-5 shadow-lg shadow-gray-200/50 hover:shadow-xl hover:border-[#AF445A]/30 transition-all duration-300">
-        {/* 1. Course Thumbnail: h-40 (160px = 40*4px), rounded-xl (12px), mb-3 (12px) */}
-        <div className="relative w-full h-40 rounded-xl overflow-hidden mb-3 bg-gray-100 border border-gray-100 group-hover:scale-[1.01] transition-transform duration-300">
+        {/* 1. Course Thumbnail: hugs natural image ratio, rounded-xl (12px), mb-3 (12px) */}
+        <div className="relative w-full rounded-xl overflow-hidden mb-3 border border-gray-100 group-hover:scale-[1.01] transition-transform duration-300">
           <SafeImage
             src={resolveImageUrl(course.coverImageUrl, "course", course.slug || course.id)}
             fallbackSrc={getFigmaFallback("course", course.slug || course.id)}
             alt={course.title}
-            fill
-            className="object-cover transition-opacity duration-300"
+            width={1200}
+            height={675}
+            containerClassName="w-full"
+            className="w-full h-auto block transition-opacity duration-300"
             sizes="(max-width: 1024px) 100vw, 384px"
           />
           <div className="absolute top-2.5 left-2.5 bg-black/60 backdrop-blur-xs text-white text-[11px] font-bold px-2 py-0.5 rounded-full z-10 shadow-xs">
