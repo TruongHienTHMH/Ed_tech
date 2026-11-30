@@ -60,6 +60,9 @@ export interface PackagePricing {
   id: string;                         // e.g. "pkg-foundation"
   packageId: string;                  // e.g. "combo-foundation"
   name: string;                       // e.g. "Gói Nền Tảng (SQL + Power BI)"
+  packageType?: "combo" | "single";
+  courseId?: string;                  // Khoá combo tương ứng (mở form đăng ký)
+  includedCourseIds?: string[];       // Các khoá lẻ nằm trong combo
   originalPrice: number;              // e.g. 13000000
   salePrice: number;                  // e.g. 8900000
   badge?: string;                     // e.g. "Tiết Kiệm 32%"

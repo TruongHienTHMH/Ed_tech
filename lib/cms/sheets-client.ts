@@ -438,6 +438,12 @@ export class SheetsClient {
       id: String(pkg.id || `pkg-${idx + 1}`),
       packageId: String(pkg.package_id || pkg.id || `pkg-${idx + 1}`),
       name: String(pkg.name || "Gói Combo"),
+      packageType: String(pkg.package_id || pkg.id || "").toLowerCase().includes("combo") ? "combo" : "single",
+      courseId: pkg.course_id ? String(pkg.course_id).trim() : undefined,
+      includedCourseIds: String(pkg.included_course_ids || "")
+        .split(/[,\n]/)
+        .map((courseId) => courseId.trim())
+        .filter(Boolean),
       originalPrice: Number(pkg.original_price || 0),
       salePrice: Number(pkg.sale_price || 0),
       badge: pkg.badge ? String(pkg.badge) : undefined,

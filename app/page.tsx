@@ -49,7 +49,7 @@ export default async function Home() {
         <AlumniCompaniesSection />
 
         {/* 5. Đầu tư thông minh cho sự nghiệp (Combo vs Đăng ký riêng lẻ) */}
-        <ComboPricingSection packages={packages} />
+        <ComboPricingSection packages={packages} courses={courses} />
 
         {/* 6. Cộng đồng & Nền tảng E-Learning LYDATA (Figma Node 434:1375) */}
         <CommunitySection />
