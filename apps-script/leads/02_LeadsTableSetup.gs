@@ -2,26 +2,64 @@
  * ==============================================================================
  * MODULE 02: KHỞI TẠO BẢNG LEADS CRM (LEADS TABLE SETUP)
  * ==============================================================================
- * Bảng 'leads' 13 cột chuẩn Figma Node 12-3320 kèm Dropdown Selection.
+ * Bảng 'leads' (cột Figma 12-3320 + lịch hẹn + attribution) kèm Dropdown Selection.
  * ==============================================================================
  */
 
-function setupLeadsCrmTable() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var headers = [
-    "submission_id", "timestamp", "name", "phone", "email",
-    "coaching_course", "target_or_goal", "attendance_commitment",
-    "status", "notes", "assigned_to", "source", "updated_at"
-  ];
+/**
+ * Thứ tự 13 cột gốc được giữ nguyên; cột mới chỉ được thêm ở cuối.
+ * Dữ liệu được ghi theo TÊN cột nên có thể kéo/thêm cột trong Sheet mà không lệch.
+ */
+var LEAD_HEADERS = [
+  "submission_id", "timestamp", "name", "phone", "email",
+  "coaching_course", "target_or_goal", "attendance_commitment",
+  "status", "notes", "assigned_to", "source", "updated_at",
+  "preferred_date", "preferred_time_slot",
+  "first_utm_source", "first_utm_medium", "first_utm_campaign", "first_utm_content", "first_utm_term",
+  "first_referrer", "first_landing_page", "first_seen_at",
+  "last_utm_source", "last_utm_medium", "last_utm_campaign", "last_utm_content", "last_utm_term",
+  "last_referrer", "last_landing_page", "last_seen_at",
+  "gclid", "fbclid", "page_url", "cta_id"
+];
 
-  var sheet = ss.getSheetByName("leads");
+function normalizeLeadHeader(header) {
+  return String(header || "").trim().toLowerCase().replace(/[\s-]+/g, "_");
+}
+
+/**
+ * Lấy (hoặc tạo) bảng leads và bổ sung header còn thiếu.
+ * An toàn khi gọi từ Web App: không dùng getUi(), không chèn dòng mẫu.
+ */
+function ensureLeadsSheet(ss) {
+  var sheet = ss.getSheetByName("leads") || ss.getSheetByName("leads (private)") || ss.getSheetByName("Leads");
   if (!sheet) {
     sheet = ss.insertSheet("leads");
   }
 
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(headers);
+  var headers = [];
+  if (sheet.getLastRow() > 0) {
+    headers = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0].map(normalizeLeadHeader);
   }
+
+  var missing = LEAD_HEADERS.filter(function(h) { return headers.indexOf(h) === -1; });
+  if (missing.length > 0) {
+    var start = headers.length + 1;
+    var overflow = start + missing.length - 1 - sheet.getMaxColumns();
+    if (overflow > 0) {
+      sheet.insertColumnsAfter(sheet.getMaxColumns(), overflow);
+    }
+    sheet.getRange(1, start, 1, missing.length).setValues([missing]);
+    headers = headers.concat(missing);
+  }
+
+  return { sheet: sheet, headers: headers };
+}
+
+function setupLeadsCrmTable() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var table = ensureLeadsSheet(ss);
+  var sheet = table.sheet;
+  var headers = table.headers;
 
   var headerRange = sheet.getRange(1, 1, 1, headers.length);
   headerRange
@@ -56,24 +94,6 @@ function setupLeadsCrmTable() {
   // Định dạng Plain Text cho cột Số điện thoại để không mất số 0
   sheet.getRange("D2:D500").setNumberFormat("@");
 
-  if (sheet.getLastRow() === 1) {
-    sheet.appendRow([
-      "sub_sample_figma_001",
-      new Date().toISOString(),
-      "Nguyễn Hoàng Nam",
-      "'0912345678",
-      "nam.hoang@gmail.com",
-      "SQL for Data Analytics",
-      "Chuyển ngành sang Data Analyst trong 3 tháng tới",
-      "Tôi chắc chắn",
-      "NEW",
-      "Học viên mong muốn học ca tối thứ 3 - thứ 5",
-      "Mentor Hứa Thảo Lý",
-      "homepage_consultation_form",
-      new Date().toISOString()
-    ]);
-  }
-
   // Xóa Sheet1 mặc định nếu có
   var sheet1 = ss.getSheetByName("Sheet1") || ss.getSheetByName("Trang tính1");
   if (sheet1 && ss.getSheets().length > 1) {
@@ -82,7 +102,7 @@ function setupLeadsCrmTable() {
 
   SpreadsheetApp.getUi().alert(
     "🎉 Khởi Tạo Thành Công!",
-    "Đã thiết lập bảng 'leads' 13 cột chuẩn Figma Node 12-3320 với các Dropdown Selection chuyên biệt cho Tuyển sinh!",
+    "Bảng leads đã sẵn sàng (đã bổ sung các cột còn thiếu, không xoá dữ liệu cũ).",
     SpreadsheetApp.getUi().ButtonSet.OK
   );
 

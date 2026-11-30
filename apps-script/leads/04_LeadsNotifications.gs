@@ -13,11 +13,12 @@ function sendLeadEmails(payload) {
   if (!payload) return;
 
   var leadName = payload.name || "Học viên";
-  var leadPhone = payload.phone || "Chưa cung cấp";
+  var leadPhone = String(payload.phone || "").replace(/^'+/, "") || "Chưa cung cấp";
   var leadEmail = payload.email || "";
   var courseName = payload.course_name || payload.interested_courses || "Data Analytics";
   var courseId = payload.course_id || "general";
   var message = payload.message || payload.target_or_goal || "Không có";
+  var schedule = [payload.preferred_date, payload.preferred_time_slot].filter(Boolean).join(" - ") || "Chưa chọn";
   var timeStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss");
   var zaloUrl = CONFIG.ZALO_CONTACT_URL || "https://zalo.me/0769361960";
 
@@ -37,6 +38,7 @@ function sendLeadEmails(payload) {
       "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Số điện thoại:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'><a href='tel:" + leadPhone + "' style='color: #8B1D2C; font-weight: bold; text-decoration: none;'>" + leadPhone + "</a> (Bấm để gọi)</td></tr>",
       "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Email:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'><a href='mailto:" + leadEmail + "' style='color: #2563EB; text-decoration: none;'>" + leadEmail + "</a></td></tr>",
       "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Khóa học quan tâm:</td><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold; color: #784080;'>" + courseName + " (" + courseId + ")</td></tr>",
+      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Lịch hẹn mong muốn:</td><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>" + schedule + "</td></tr>",
       "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Lời nhắn / Ghi chú:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'>" + message + "</td></tr>",
       "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Thời gian đăng ký:</td><td style='padding: 10px; border: 1px solid #E5E7EB; color: #6B7280;'>" + timeStr + "</td></tr>",
       "</table>",
@@ -105,6 +107,7 @@ function sendTelegramNotification(payload) {
       "📞 *Số điện thoại:* `" + (payload.phone || "N/A") + "`\n" +
       "📧 *Email:* " + (payload.email || "N/A") + "\n" +
       "📚 *Khóa học:* " + (payload.course_name || "Tư vấn chung") + "\n" +
+      "🗓 *Lịch hẹn:* " + ([payload.preferred_date, payload.preferred_time_slot].filter(Boolean).join(" - ") || "Chưa chọn") + "\n" +
       "💬 *Ghi chú:* " + (payload.message || "Không có");
 
     var url = "https://api.telegram.org/bot" + CONFIG.TELEGRAM_BOT_TOKEN + "/sendMessage";

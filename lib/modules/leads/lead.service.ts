@@ -51,12 +51,10 @@ export class LeadService {
       } else if (dto.preferred_time_slot) {
         parts.push(`Khung giờ: ${dto.preferred_time_slot}`);
       }
-      if (dto.target_or_goal && dto.target_or_goal.trim()) {
+      if (dto.target_or_goal?.trim()) {
         parts.push(dto.target_or_goal.trim());
-      } else if (clean.message && clean.message.trim()) {
-        parts.push(clean.message.trim());
       }
-      return parts.join(" | ");
+      return parts.join(" | ") || clean.message;
     })();
 
     // 3. Construct sanitized payload for Sheets

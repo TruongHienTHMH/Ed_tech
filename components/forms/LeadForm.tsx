@@ -261,7 +261,7 @@ export default function LeadForm({
       preferred_date: formData.preferredDate,
       preferred_time_slot: formData.preferredTimeSlot,
       attendance_commitment: formData.attendanceCommitment,
-      target_or_goal: `Lịch hẹn: ${formData.preferredDate} (${formData.preferredTimeSlot})${formData.message ? ` | ${formData.message}` : ""}`,
+      target_or_goal: formData.message.trim(),
       message: noteLines.join("\n"),
       _hp: formData._hp,
       form_id: formId,
@@ -271,7 +271,8 @@ export default function LeadForm({
     };
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 12000);
+    // Phải dài hơn timeout 12s của máy chủ khi gọi Apps Script
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
 
     try {
       const response = await fetch("/api/leads", {

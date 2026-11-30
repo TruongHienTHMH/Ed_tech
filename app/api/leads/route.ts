@@ -62,6 +62,7 @@ export async function POST(request: NextRequest) {
       MESSAGE_TOO_LONG: 400,
       APPS_SCRIPT_TIMEOUT: 504,
       SHEET_UNAVAILABLE: 502,
+      LOCK_TIMEOUT: 503,
     };
 
     const httpStatus = statusMap[result.error?.code || ""] || 500;
