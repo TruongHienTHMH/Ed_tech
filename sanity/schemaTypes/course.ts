@@ -115,18 +115,21 @@ export const courseType = defineType({
       title: "Khóa học dành cho ai",
       type: "array",
       of: [{ type: "string" }],
+      validation: (rule) => rule.required().min(1),
     }),
     defineField({
       name: "outcomes",
       title: "Sau khóa học làm được gì",
       type: "array",
       of: [{ type: "string" }],
+      validation: (rule) => rule.required().min(1),
     }),
     defineField({
       name: "input_requirement",
       title: "Yêu cầu đầu vào",
       type: "text",
       rows: 2,
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: "cover_image",
