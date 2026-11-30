@@ -145,7 +145,7 @@ async function runDiagnostic() {
   console.log("\n=======================================================");
   console.log("🏁 Hoàn tất chẩn đoán.");
   console.log("Bạn cũng có thể xem báo cáo JSON trực tiếp trên trình duyệt tại:");
-  console.log("👉 http://localhost:3000/api/cms/debug");
+  console.log('👉 curl -H "Authorization: Bearer $ADMIN_SECRET" http://localhost:3000/api/cms/debug');
   console.log("=======================================================\n");
 }
 

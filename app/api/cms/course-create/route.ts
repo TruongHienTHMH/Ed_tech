@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ContentFetcher } from "@/lib/cms/content-fetcher";
 import { sanitizeSpreadsheetValue } from "@/lib/google-sheets/sanitizer";
+import { requireAdmin } from "@/lib/security/admin-auth";
 
 function toSlug(text: string): string {
   if (!text) return "";
@@ -21,23 +22,8 @@ function toSlug(text: string): string {
 export async function POST(request: NextRequest) {
   try {
     // 0. Authorization check
-    const authHeader = request.headers.get("authorization") || request.headers.get("x-admin-secret");
-    const adminSecret = process.env.ADMIN_SECRET || process.env.REVALIDATE_SECRET || "datawithly_secret_2026";
-    if (process.env.NODE_ENV === "production") {
-      const token = authHeader?.replace(/^Bearer\s+/i, "");
-      if (!token || token !== adminSecret) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error: {
-              code: "UNAUTHORIZED",
-              message: "Bạn không có quyền thực hiện tạo khóa học.",
-            },
-          },
-          { status: 401 }
-        );
-      }
-    }
+    const denied = requireAdmin(request);
+    if (denied) return denied;
 
     const body = await request.json();
 

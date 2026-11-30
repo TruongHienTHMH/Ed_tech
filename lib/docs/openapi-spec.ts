@@ -97,6 +97,7 @@ export const openApiSpec = {
       get: {
         tags: ["CMS & Revalidation"],
         summary: "Đọc dữ liệu thời gian thực từ Google Sheets (Live Sync Inspector)",
+        security: [{ AdminSecret: [] }],
         description:
           "Truy vấn trực tiếp các tab courses, curriculum và packages_pricing từ Google Sheets qua Apps Script Web App, hỗ trợ ép làm mới cache qua query force_refresh=true.",
         parameters: [
@@ -210,6 +211,7 @@ export const openApiSpec = {
       post: {
         tags: ["Cloud Storage"],
         summary: "Tải file ảnh lên kho lưu trữ Cloudflare R2",
+        security: [{ AdminSecret: [] }],
         description:
           "Tiếp nhận file ảnh multipart/form-data, kiểm tra dung lượng (< 5MB), tải lên Cloudflare R2 với header Cache-Control 1 năm và trả về URL CDN công khai.",
         requestBody: {
@@ -222,7 +224,7 @@ export const openApiSpec = {
                   file: {
                     type: "string",
                     format: "binary",
-                    description: "File hình ảnh (JPG, PNG, WEBP, AVIF, SVG)",
+                    description: "File hình ảnh (JPG, PNG, WEBP, AVIF)",
                   },
                   folder: {
                     type: "string",
@@ -270,6 +272,9 @@ export const openApiSpec = {
     },
   },
   components: {
+    securitySchemes: {
+      AdminSecret: { type: "http", scheme: "bearer", description: "Giá trị biến môi trường ADMIN_SECRET" },
+    },
     schemas: {
       HealthCheckResponse: {
         type: "object",

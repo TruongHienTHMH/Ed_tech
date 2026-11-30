@@ -135,7 +135,8 @@ function doPost(e) {
     var payload = JSON.parse(rawData);
 
     var configuredSecret = activeConfig.SHARED_SECRET;
-    if (configuredSecret && configuredSecret.trim() !== "" && payload.secret !== configuredSecret) {
+    // Fail closed: chưa đặt SHARED_SECRET thì từ chối mọi request
+    if (!configuredSecret || !configuredSecret.trim() || payload.secret !== configuredSecret) {
       return ContentService.createTextOutput(JSON.stringify({
         ok: false,
         error: { code: "UNAUTHORIZED", message: "Yêu cầu mã secret xác thực hợp lệ." }

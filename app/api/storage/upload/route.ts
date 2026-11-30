@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getStorageProvider } from "@/lib/storage";
+import { requireAdmin } from "@/lib/security/admin-auth";
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 Megabytes
 const ALLOWED_MIME_TYPES = new Set([
@@ -7,29 +8,13 @@ const ALLOWED_MIME_TYPES = new Set([
   "image/png",
   "image/webp",
   "image/avif",
-  "image/svg+xml",
 ]);
 
 export async function POST(request: NextRequest) {
   try {
     // 0. Authorization check
-    const authHeader = request.headers.get("authorization") || request.headers.get("x-admin-secret");
-    const adminSecret = process.env.ADMIN_SECRET || process.env.REVALIDATE_SECRET || "datawithly_secret_2026";
-    if (process.env.NODE_ENV === "production") {
-      const token = authHeader?.replace(/^Bearer\s+/i, "");
-      if (!token || token !== adminSecret) {
-        return NextResponse.json(
-          {
-            ok: false,
-            error: {
-              code: "UNAUTHORIZED",
-              message: "Bạn không có quyền thực hiện tải lên tài nguyên.",
-            },
-          },
-          { status: 401 }
-        );
-      }
-    }
+    const denied = requireAdmin(request);
+    if (denied) return denied;
 
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
@@ -69,7 +54,7 @@ export async function POST(request: NextRequest) {
           ok: false,
           error: {
             code: "UNSUPPORTED_MEDIA_TYPE",
-            message: `Định dạng '${file.type}' không được hỗ trợ. Chỉ chấp nhận JPG, PNG, WEBP, AVIF hoặc SVG.`,
+            message: `Định dạng '${file.type}' không được hỗ trợ. Chỉ chấp nhận JPG, PNG, WEBP hoặc AVIF.`,
           },
         },
         { status: 415 }

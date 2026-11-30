@@ -159,6 +159,24 @@ console.log("\n--- Bảng 13 cột đang có dữ liệu ---");
   assert(rt.record(1).first_utm_source === "facebook", "Lead mới ghi đúng vào cột bổ sung");
 }
 
+console.log("\n--- Xác thực và escape HTML ---");
+{
+  const noSecret = createRuntime({ properties: {} });
+  const res = noSecret.post({ ...lead, secret: "" });
+  assert(res.ok === false && res.error.code === "UNAUTHORIZED", "Chưa đặt SHARED_SECRET thì từ chối");
+  assert(noSecret.state.sheet === null, "Không đụng tới Sheet khi bị từ chối");
+
+  const rt = createRuntime();
+  assert(rt.post({ ...lead, secret: "sai" }).ok === false, "Sai secret bị từ chối");
+  assert(rt.post({ ...lead, action: "get_leads", secret: "" }).ok === false, "get_leads không secret bị từ chối");
+
+  const evil = '<a href="https://evil.example">bấm</a>';
+  rt.post({ ...lead, submission_id: "sub-xss", name: evil, target_or_goal: evil, message: evil, course_name: evil });
+  assert(rt.state.mails.length >= 2, "Vẫn gửi đủ email");
+  assert(rt.state.mails.every((m) => !m.htmlBody.includes(evil)), "Email không chứa HTML do người dùng nhập");
+  assert(rt.state.mails[0].htmlBody.includes("&lt;a href="), "Nội dung được escape");
+}
+
 console.log("\n==============================================================================");
 console.log(`🎯 KẾT QUẢ KIỂM THỬ: ${passed} PASSED / ${failed} FAILED`);
 console.log("==============================================================================");

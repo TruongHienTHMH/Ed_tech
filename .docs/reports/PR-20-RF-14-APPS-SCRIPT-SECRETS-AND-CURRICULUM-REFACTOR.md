@@ -88,9 +88,9 @@ Quản trị viên vào **Google Apps Script -> Project Settings -> Script Prope
 
 | Property (Key) | Giá trị mẫu (Value) | Mô tả |
 | :--- | :--- | :--- |
-| `SHARED_SECRET` | `96e77022e0f8c18c7da95b88b2be38810aa205e2c452e70cad121272bc3d03dd` | Khóa xác thực hai chiều |
+| `SHARED_SECRET` | `<your_random_secret>` | Khóa xác thực hai chiều |
 | `WEB_DEPLOY_URL` | `https://your-domain.vercel.app` | URL Web đã deploy trên Vercel để nhận Webhook ISR |
-| `REVALIDATION_SECRET` | `datawithly_secure_reval_token_2026` | Token bí mật cho webhook `/api/revalidate` |
+| `REVALIDATION_SECRET` | `<your_revalidation_secret>` | Token bí mật cho webhook `/api/revalidate` |
 | `CLIENT_NOTIFICATION_EMAILS` | `hientruongthmh@gmail.com` | Email nhận thông báo học viên đăng ký |
 | `ZALO_CONTACT_URL` | `https://zalo.me/0934938431` | Link Zalo tư vấn kèm trong email học viên |
 | `TELEGRAM_BOT_TOKEN` | *(Để trống nếu chưa dùng)* | Token bot Telegram |

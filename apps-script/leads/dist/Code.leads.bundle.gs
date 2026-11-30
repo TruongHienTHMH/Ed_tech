@@ -3,7 +3,7 @@
  * DATAWITHLY LEADS CRM - GOOGLE APPS SCRIPT BUNDLE (LIGHTWEIGHT & SECURE)
  * ==============================================================================
  * Phiên bản: 2.2.0 (DataWithLy Leads CRM Engine)
- * Thời gian đóng gói: 2026-11-30T13:48:49.262Z
+ * Thời gian đóng gói: 2026-11-30T13:49:35.946Z
  * ==============================================================================
  */
 
@@ -528,7 +528,8 @@ function doPost(e) {
     var payload = JSON.parse(rawData);
 
     var configuredSecret = activeConfig.SHARED_SECRET;
-    if (configuredSecret && configuredSecret.trim() !== "" && payload.secret !== configuredSecret) {
+    // Fail closed: chưa đặt SHARED_SECRET thì từ chối mọi request
+    if (!configuredSecret || !configuredSecret.trim() || payload.secret !== configuredSecret) {
       return ContentService.createTextOutput(JSON.stringify({
         ok: false,
         error: { code: "UNAUTHORIZED", message: "Yêu cầu mã secret xác thực hợp lệ." }
@@ -702,6 +703,16 @@ function doPost(e) {
  * ==============================================================================
  */
 
+/** Escape dữ liệu người dùng trước khi chèn vào email HTML */
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? "" : value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function sendLeadEmails(payload) {
   if (!payload) return;
 
@@ -715,6 +726,17 @@ function sendLeadEmails(payload) {
   var timeStr = Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy HH:mm:ss");
   var zaloUrl = CONFIG.ZALO_CONTACT_URL || "https://zalo.me/0769361960";
 
+  // Tiêu đề email là text thuần; nội dung HTML chỉ dùng bản đã escape
+  var html = {
+    name: escapeHtml(leadName),
+    phone: escapeHtml(leadPhone),
+    email: escapeHtml(leadEmail),
+    courseName: escapeHtml(courseName),
+    courseId: escapeHtml(courseId),
+    message: escapeHtml(message),
+    schedule: escapeHtml(schedule)
+  };
+
   // --- 1. EMAIL GỬI CHO CLIENT (ADMIN / TUYỂN SINH) ---
   var clientRecipients = CONFIG.CLIENT_NOTIFICATION_EMAILS;
   if (clientRecipients && clientRecipients.length > 0) {
@@ -727,12 +749,12 @@ function sendLeadEmails(payload) {
       "<div style='padding: 20px; background: #FFFFFF;'>",
       "<p style='font-size: 14px; color: #374151;'>Hệ thống vừa tiếp nhận một lượt đăng ký tư vấn mới từ website DataWithLy:</p>",
       "<table style='width: 100%; border-collapse: collapse; margin-top: 15px; font-size: 14px;'>",
-      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold; width: 35%;'>Họ và tên:</td><td style='padding: 10px; border: 1px solid #E5E7EB; color: #111827;'>" + leadName + "</td></tr>",
-      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Số điện thoại:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'><a href='tel:" + leadPhone + "' style='color: #8B1D2C; font-weight: bold; text-decoration: none;'>" + leadPhone + "</a> (Bấm để gọi)</td></tr>",
-      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Email:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'><a href='mailto:" + leadEmail + "' style='color: #2563EB; text-decoration: none;'>" + leadEmail + "</a></td></tr>",
-      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Khóa học quan tâm:</td><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold; color: #784080;'>" + courseName + " (" + courseId + ")</td></tr>",
-      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Lịch hẹn mong muốn:</td><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>" + schedule + "</td></tr>",
-      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Lời nhắn / Ghi chú:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'>" + message + "</td></tr>",
+      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold; width: 35%;'>Họ và tên:</td><td style='padding: 10px; border: 1px solid #E5E7EB; color: #111827;'>" + html.name + "</td></tr>",
+      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Số điện thoại:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'><a href='tel:" + html.phone + "' style='color: #8B1D2C; font-weight: bold; text-decoration: none;'>" + html.phone + "</a> (Bấm để gọi)</td></tr>",
+      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Email:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'><a href='mailto:" + html.email + "' style='color: #2563EB; text-decoration: none;'>" + html.email + "</a></td></tr>",
+      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Khóa học quan tâm:</td><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold; color: #784080;'>" + html.courseName + " (" + html.courseId + ")</td></tr>",
+      "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Lịch hẹn mong muốn:</td><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>" + html.schedule + "</td></tr>",
+      "<tr style='background: #F9FAFB;'><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Lời nhắn / Ghi chú:</td><td style='padding: 10px; border: 1px solid #E5E7EB;'>" + html.message + "</td></tr>",
       "<tr><td style='padding: 10px; border: 1px solid #E5E7EB; font-weight: bold;'>Thời gian đăng ký:</td><td style='padding: 10px; border: 1px solid #E5E7EB; color: #6B7280;'>" + timeStr + "</td></tr>",
       "</table>",
       "<div style='margin-top: 20px; padding: 12px; background: #FEF3C7; border-left: 4px solid #F59E0B; border-radius: 4px; font-size: 13px; color: #92400E;'>",
@@ -768,9 +790,9 @@ function sendLeadEmails(payload) {
       "<p style='margin: 5px 0 0 0; font-size: 14px; opacity: 0.9;'>Nền tảng đào tạo Data Analytics thực chiến cùng Mentor Hứa Thảo Lý</p>",
       "</div>",
       "<div style='padding: 24px; background: #FFFFFF; line-height: 1.6; color: #374151;'>",
-      "<p>Chào <strong>" + leadName + "</strong>,</p>",
-      "<p>Cảm ơn bạn đã quan tâm và đăng ký tư vấn khóa học <strong>" + courseName + "</strong> tại DataWithLy.</p>",
-      "<p>Cô Ly và đội ngũ trợ giảng đã nhận được thông tin của bạn. Trong vòng <strong>15 - 30 phút tới</strong> (trong giờ làm việc), Mentor sẽ trực tiếp liên hệ qua số điện thoại/Zalo <strong>" + leadPhone + "</strong> để trao đổi chi tiết về định hướng và lộ trình học tập phù hợp nhất với bạn.</p>",
+      "<p>Chào <strong>" + html.name + "</strong>,</p>",
+      "<p>Cảm ơn bạn đã quan tâm và đăng ký tư vấn khóa học <strong>" + html.courseName + "</strong> tại DataWithLy.</p>",
+      "<p>Cô Ly và đội ngũ trợ giảng đã nhận được thông tin của bạn. Trong vòng <strong>15 - 30 phút tới</strong> (trong giờ làm việc), Mentor sẽ trực tiếp liên hệ qua số điện thoại/Zalo <strong>" + html.phone + "</strong> để trao đổi chi tiết về định hướng và lộ trình học tập phù hợp nhất với bạn.</p>",
       "<div style='margin: 25px 0; text-align: center;'>",
       "<a href='" + zaloUrl + "' style='background: #0068FF; color: #FFFFFF; padding: 12px 24px; font-size: 15px; font-weight: bold; text-decoration: none; border-radius: 6px; display: inline-block;'>💬 Kết nối Zalo trực tiếp với Mentor ngay</a>",
       "</div>",
@@ -788,7 +810,7 @@ function sendLeadEmails(payload) {
         htmlBody: studentHtml,
       });
     } catch (err2) {
-      console.error("Lỗi khi gửi email cảm ơn học viên (" + leadEmail + "):", err2);
+      console.error("Lỗi khi gửi email cảm ơn học viên (" + html.email + "):", err2);
     }
   }
 }
