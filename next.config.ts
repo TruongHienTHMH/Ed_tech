@@ -39,7 +39,24 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "**.googleusercontent.com",
       },
+      {
+        protocol: "https",
+        hostname: "cdn.sanity.io",
+      },
     ],
+  },
+  turbopack: {},
+  webpack: (config) => {
+    // Sanity Studio v6 references `React.captureOwnerStack?.()` (dev-only in React 19),
+    // which causes Webpack's strict export check to fail production builds.
+    config.module.parser = {
+      ...config.module.parser,
+      javascript: {
+        ...config.module.parser?.javascript,
+        exportsPresence: false,
+      },
+    };
+    return config;
   },
 };
 

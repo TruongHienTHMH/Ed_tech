@@ -8,6 +8,21 @@ export interface BlogMarkdownRendererProps {
   className?: string;
 }
 
+function normalizeMarkdownImageUrl(rawUrl: string): string | null {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return null;
+  // Block dangerous URI schemes (javascript:, data:, vbscript:)
+  if (!trimmed.startsWith("https://") && !trimmed.startsWith("http://") && !trimmed.startsWith("/")) {
+    return null;
+  }
+  // Auto-convert Google Drive view links to direct image links
+  const driveMatch = trimmed.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+  if (driveMatch?.[1]) {
+    return `https://lh3.googleusercontent.com/d/${driveMatch[1]}`;
+  }
+  return trimmed;
+}
+
 function slugify(text: string): string {
   return text
     .toLowerCase()
@@ -188,6 +203,32 @@ export default function BlogMarkdownRenderer({
         </blockquote>
       );
       continue;
+    }
+
+     // Standalone Markdown Image: ![alt](url)
+    const imageMatch = line.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+    if (imageMatch) {
+      const altText = imageMatch[1].trim();
+      const safeSrc = normalizeMarkdownImageUrl(imageMatch[2]);
+      if (safeSrc) {
+        elements.push(
+          <figure key={`img-${i}`} className="my-6 flex flex-col items-center">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={safeSrc}
+              alt={altText || "Hình minh họa bài viết"}
+              loading="lazy"
+              className="w-full max-h-[540px] object-contain rounded-2xl border border-neutral-200/80 shadow-sm bg-neutral-50"
+            />
+            {altText && (
+              <figcaption className="mt-2.5 text-center text-xs sm:text-sm text-neutral-500 italic">
+                {altText}
+              </figcaption>
+            )}
+          </figure>
+        );
+        continue;
+      }
     }
 
     // Empty line

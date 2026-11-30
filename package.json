@@ -9,6 +9,7 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "bundle:gas": "node scripts/bundle-apps-script.js",
+    "cms:migrate": "node scripts/migrate-to-sanity.mjs",
     "test:sheets": "node scripts/test-sheets-connection.js",
     "push:cms": "node scripts/push-gas.js cms",
     "push:content": "node scripts/push-gas.js content",
@@ -27,10 +28,14 @@
     "ci": "npm run lint && npm run typecheck && npm run test && npm run db:seed && npm run build"
   },
   "dependencies": {
+    "@portabletext/react": "^8.0.2",
+    "@sanity/image-url": "^2.2.0",
     "@tanstack/react-query": "^5.107.1",
     "next": "16.3.4",
+    "next-sanity": "^13.5.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
+    "sanity": "^6.25.0",
     "sonner": "^2.0.8"
   },
   "devDependencies": {

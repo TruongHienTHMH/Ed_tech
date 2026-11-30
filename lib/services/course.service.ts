@@ -4,7 +4,7 @@
  */
 
 import { Course, CurriculumModule } from "@/lib/cms/types";
-import { SheetsClient } from "@/lib/cms/sheets-client";
+import { getCmsSyncReport } from "@/lib/cms/cms-provider";
 import { seedCurriculum } from "@/data/seed-data";
 
 export class CourseService {
@@ -22,7 +22,7 @@ export class CourseService {
    * Fetch all active courses for public display
    */
   public static async getCourses(): Promise<Course[]> {
-    const report = await SheetsClient.getLiveSyncReport();
+    const report = await getCmsSyncReport();
     return report.courses.filter((c) => c.isActive);
   }
 
@@ -66,7 +66,7 @@ export class CourseService {
     courseId: string,
     secondaryIdentifier?: string
   ): Promise<CurriculumModule[]> {
-    const report = await SheetsClient.getLiveSyncReport();
+    const report = await getCmsSyncReport();
     const liveModules = report.curriculum || [];
     const normalized = courseId.trim().toLowerCase();
     const targetKey = this.SLUG_ALIASES[normalized] || normalized;
@@ -177,7 +177,7 @@ export class CourseService {
    * Fetch all curriculum modules
    */
   public static async getAllCurriculum(): Promise<CurriculumModule[]> {
-    const report = await SheetsClient.getLiveSyncReport();
+    const report = await getCmsSyncReport();
     return report.curriculum || [];
   }
 
