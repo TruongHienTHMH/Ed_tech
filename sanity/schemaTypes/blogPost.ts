@@ -74,7 +74,6 @@ export const blogPostType = defineType({
       type: "text",
       rows: 3,
       description: "Hiển thị ở card danh sách Blog và phần mô tả SEO.",
-      validation: (rule) => rule.max(240),
     }),
     defineField({
       name: "content_markdown",
