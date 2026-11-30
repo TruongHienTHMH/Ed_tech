@@ -1,9 +1,14 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
 import { getFlatAttribution } from "@/lib/analytics/attribution";
+import {
+  LeadCourseOption,
+  resolveCourseId,
+  summarizeCourseSelection,
+} from "@/lib/modules/leads/course-options";
 import {
   trackFormStart,
   trackFormSubmitAttempt,
@@ -13,11 +18,12 @@ import {
   trackClickZalo,
 } from "@/lib/analytics/gtm";
 
-const PENDING_LEAD_STORAGE_KEY = "ed_da_pending_lead_v1";
+const PENDING_LEAD_STORAGE_KEY = "ed_da_pending_lead_v2";
 
 export interface LeadFormProps {
   formId?: string;
   ctaId?: string;
+  courses: LeadCourseOption[];
   defaultCourseId?: string;
   initialEmail?: string;
   zaloUrl?: string;
@@ -29,7 +35,7 @@ interface FormDataState {
   name: string;
   email: string;
   phone: string;
-  interestedCourses: string[];
+  interestedCourseIds: string[];
   preferredDate: string;
   preferredTimeSlot: string;
   message: string;
@@ -37,25 +43,13 @@ interface FormDataState {
   _hp: string; // Honeypot
 }
 
-const AVAILABLE_COURSES = [
-  {
-    id: "end-to-end-analytics",
-    name: "End-to-End Analytics with SQL & Dashboard Design",
-  },
-  { id: "sql-for-data-analytics", name: "SQL for Data Analytics" },
-  {
-    id: "data-analytical-thinking",
-    name: "Analytical Thinking & Dashboard Design",
-  },
-];
-
 function getInitialPendingData() {
   if (typeof window === "undefined") return null;
   try {
     const pending = localStorage.getItem(PENDING_LEAD_STORAGE_KEY);
     if (pending) {
       const parsed = JSON.parse(pending);
-      if (parsed.submission_id && parsed.formData) {
+      if (parsed.submission_id && Array.isArray(parsed.formData?.interestedCourseIds)) {
         return parsed;
       }
     }
@@ -68,7 +62,8 @@ function getInitialPendingData() {
 export default function LeadForm({
   formId = "homepage_consultation_form",
   ctaId = "submit_consultation_form",
-  defaultCourseId = "sql-for-data-analytics",
+  courses,
+  defaultCourseId,
   initialEmail = "",
   zaloUrl,
   onSuccess,
@@ -76,34 +71,33 @@ export default function LeadForm({
 }: LeadFormProps) {
   const [initialPending] = useState(() => getInitialPendingData());
 
-  const getInitialCourses = (courseId: string): string[] => {
-    if (courseId === "end-to-end-analytics") {
-      return ["End-to-End Analytics with SQL & Dashboard Design"];
-    }
-    if (
-      courseId === "data-analytical-thinking" ||
-      courseId === "analytical-thinking-dashboard-design" ||
-      courseId === "analytics-thinking"
-    ) {
-      return ["Analytical Thinking & Dashboard Design"];
-    }
-    return ["SQL for Data Analytics"];
-  };
+  const preselectedId = resolveCourseId(courses, defaultCourseId);
+
+  const createEmptyForm = (): FormDataState => ({
+    name: "",
+    email: "",
+    phone: "",
+    interestedCourseIds: preselectedId ? [preselectedId] : [],
+    preferredDate: "Thứ 2",
+    preferredTimeSlot: "10h - 10h30",
+    message: "",
+    attendanceCommitment: "Tôi chắc chắn",
+    _hp: "",
+  });
 
   const [formData, setFormData] = useState<FormDataState>(() => {
-    if (initialPending?.formData) {
-      return initialPending.formData;
+    const pending: FormDataState | undefined = initialPending?.formData;
+    if (!pending) {
+      return { ...createEmptyForm(), email: initialEmail };
     }
+    // Bỏ các khoá không còn trên CMS; CTA của một khoá cụ thể được ưu tiên
+    const stillAvailable = pending.interestedCourseIds.filter((id) =>
+      courses.some((c) => c.id === id)
+    );
     return {
-      name: "",
-      email: "",
-      phone: "",
-      interestedCourses: getInitialCourses(defaultCourseId),
-      preferredDate: "Thứ 2",
-      preferredTimeSlot: "10h - 10h30",
-      message: "",
-      attendanceCommitment: "Tôi chắc chắn",
-      _hp: "",
+      ...pending,
+      email: pending.email || initialEmail,
+      interestedCourseIds: preselectedId ? [preselectedId] : stillAvailable,
     };
   });
 
@@ -131,24 +125,6 @@ export default function LeadForm({
   const [validationErrors, setValidationErrors] = useState<Record<string, string>>({});
   const [retryCount, setRetryCount] = useState<number>(0);
 
-  useEffect(() => {
-    const frameId = requestAnimationFrame(() => {
-      if (defaultCourseId) {
-        setFormData((prev) => ({
-          ...prev,
-          interestedCourses: getInitialCourses(defaultCourseId),
-        }));
-      }
-      if (initialEmail) {
-        setFormData((prev) => ({
-          ...prev,
-          email: prev.email || initialEmail,
-        }));
-      }
-    });
-    return () => cancelAnimationFrame(frameId);
-  }, [defaultCourseId, initialEmail]);
-
   const hasStartedRef = useRef<boolean>(false);
   const errorRef = useRef<HTMLDivElement>(null);
 
@@ -157,19 +133,19 @@ export default function LeadForm({
       hasStartedRef.current = true;
       trackFormStart({
         form_id: formId,
-        course_id: formData.interestedCourses.join(", ") || defaultCourseId,
+        course_id: summarizeCourseSelection(courses, formData.interestedCourseIds).courseId,
       });
     }
   };
 
-  const handleCourseToggle = (courseName: string) => {
+  const handleCourseToggle = (courseId: string) => {
     handleFieldFocus();
     setFormData((prev) => {
-      const exists = prev.interestedCourses.includes(courseName);
+      const exists = prev.interestedCourseIds.includes(courseId);
       const next = exists
-        ? prev.interestedCourses.filter((c) => c !== courseName)
-        : [...prev.interestedCourses, courseName];
-      return { ...prev, interestedCourses: next };
+        ? prev.interestedCourseIds.filter((id) => id !== courseId)
+        : [...prev.interestedCourseIds, courseId];
+      return { ...prev, interestedCourseIds: next };
     });
     if (validationErrors.courses) {
       setValidationErrors((prev) => {
@@ -204,7 +180,7 @@ export default function LeadForm({
       }
     }
 
-    if (formData.interestedCourses.length === 0) {
+    if (courses.length > 0 && formData.interestedCourseIds.length === 0) {
       errors.courses = "Vui lòng chọn ít nhất một khóa coaching bạn quan tâm";
     }
 
@@ -226,15 +202,8 @@ export default function LeadForm({
     const currentSubId = submissionId || crypto.randomUUID();
     if (!submissionId) setSubmissionId(currentSubId);
 
-    const primaryCourse = formData.interestedCourses.some((c) =>
-      c.toLowerCase().includes("end-to-end")
-    )
-      ? "end-to-end-analytics"
-      : formData.interestedCourses.some((c) => c.toLowerCase().includes("sql"))
-      ? "sql-for-data-analytics"
-      : "data-analytical-thinking";
-
-    const selectedCourseNames = formData.interestedCourses.join(", ");
+    const { courseId: primaryCourse, courseNames: selectedCourseNames } =
+      summarizeCourseSelection(courses, formData.interestedCourseIds);
 
     trackFormSubmitAttempt({
       form_id: formId,
@@ -372,17 +341,7 @@ export default function LeadForm({
   };
 
   const handleResetForNewSubmission = () => {
-    setFormData({
-      name: "",
-      email: "",
-      phone: "",
-      interestedCourses: getInitialCourses(defaultCourseId),
-      preferredDate: "Thứ 2",
-      preferredTimeSlot: "10h - 10h30",
-      message: "",
-      attendanceCommitment: "Tôi chắc chắn",
-      _hp: "",
-    });
+    setFormData(createEmptyForm());
     setSubmissionId(crypto.randomUUID());
     setStatus("idle");
     setValidationErrors({});
@@ -627,35 +586,34 @@ export default function LeadForm({
         )}
       </div>
 
-      {/* 4. Checkbox: Khóa coaching bạn quan tâm là */}
-      <div className="space-y-2">
-        <label className="block text-xs font-bold text-neutral-800 uppercase tracking-wider">
-          Khóa coaching bạn quan tâm là: <span className="text-red-500">*</span>
-        </label>
-        <div className="space-y-2 bg-neutral-50/80 p-3 rounded-xl border border-neutral-200">
-          {AVAILABLE_COURSES.map((course) => {
-            const isChecked = formData.interestedCourses.includes(course.name);
-            return (
+      {/* 4. Checkbox: Khóa coaching bạn quan tâm là (ẩn khi CMS chưa có khoá nào) */}
+      {courses.length > 0 && (
+        <div className="space-y-2">
+          <label className="block text-xs font-bold text-neutral-800 uppercase tracking-wider">
+            Khóa coaching bạn quan tâm là: <span className="text-red-500">*</span>
+          </label>
+          <div className="space-y-2 bg-neutral-50/80 p-3 rounded-xl border border-neutral-200">
+            {courses.map((course) => (
               <label
                 key={course.id}
                 className="flex items-center gap-3 text-sm font-medium text-neutral-800 cursor-pointer select-none hover:text-neutral-950"
               >
                 <input
                   type="checkbox"
-                  checked={isChecked}
-                  onChange={() => handleCourseToggle(course.name)}
+                  checked={formData.interestedCourseIds.includes(course.id)}
+                  onChange={() => handleCourseToggle(course.id)}
                   disabled={isSubmitting}
                   className="w-4 h-4 rounded text-[#8B1D2C] accent-[#8B1D2C] focus:ring-[#8B1D2C] border-neutral-300 cursor-pointer"
                 />
-                <span>{course.name}</span>
+                <span>{course.title}</span>
               </label>
-            );
-          })}
+            ))}
+          </div>
+          {validationErrors.courses && (
+            <p className="text-xs text-red-600 font-medium">{validationErrors.courses}</p>
+          )}
         </div>
-        {validationErrors.courses && (
-          <p className="text-xs text-red-600 font-medium">{validationErrors.courses}</p>
-        )}
-      </div>
+      )}
 
       {/* 5. Dropdown: Ngày trao đổi thuận tiện với bạn nhất là (Figma 12:3320) */}
       <div className="space-y-1">

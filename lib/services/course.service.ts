@@ -6,18 +6,9 @@
 import { Course, CurriculumModule } from "@/lib/cms/types";
 import { getCmsSyncReport } from "@/lib/cms/cms-provider";
 import { seedCurriculum } from "@/data/seed-data";
+import { COURSE_SLUG_ALIASES } from "@/lib/constants/course-aliases";
 
 export class CourseService {
-  /**
-   * Slug alias mapping dictionary
-   */
-  private static readonly SLUG_ALIASES: Record<string, string> = {
-    "analytical-thinking-dashboard-design": "data-analytical-thinking",
-    "analytics-thinking": "data-analytical-thinking",
-    "combo-end-to-end-analytics": "end-to-end-analytics",
-    "end-to-end-analytics-sql-dashboard": "end-to-end-analytics",
-  };
-
   /**
    * Fetch all active courses for public display
    */
@@ -32,7 +23,7 @@ export class CourseService {
   public static async getCourseBySlug(slug: string): Promise<Course | null> {
     const courses = await this.getCourses();
     const normalized = slug.trim().toLowerCase();
-    const targetKey = this.SLUG_ALIASES[normalized] || normalized;
+    const targetKey = COURSE_SLUG_ALIASES[normalized] || normalized;
 
     // First try exact match on target key (either slug or id)
     let course = courses.find(
@@ -45,7 +36,7 @@ export class CourseService {
 
     if (!course) {
       // Secondary check for inverse alias mapping
-      for (const [alias, realId] of Object.entries(this.SLUG_ALIASES)) {
+      for (const [alias, realId] of Object.entries(COURSE_SLUG_ALIASES)) {
         if (realId === normalized) {
           course = courses.find((c) => c.slug.toLowerCase() === alias || c.id.toLowerCase() === alias);
           if (course) break;
@@ -69,10 +60,10 @@ export class CourseService {
     const report = await getCmsSyncReport();
     const liveModules = report.curriculum || [];
     const normalized = courseId.trim().toLowerCase();
-    const targetKey = this.SLUG_ALIASES[normalized] || normalized;
+    const targetKey = COURSE_SLUG_ALIASES[normalized] || normalized;
 
     const normalizedSec = secondaryIdentifier ? secondaryIdentifier.trim().toLowerCase() : undefined;
-    const secTargetKey = normalizedSec ? (this.SLUG_ALIASES[normalizedSec] || normalizedSec) : undefined;
+    const secTargetKey = normalizedSec ? (COURSE_SLUG_ALIASES[normalizedSec] || normalizedSec) : undefined;
 
     const validKeys = new Set(
       [targetKey, normalized, secTargetKey, normalizedSec].filter((k): k is string => Boolean(k))

@@ -73,11 +73,8 @@ function setupLeadsCrmTable() {
   sheet.setRowHeight(1, 36);
   sheet.setFrozenRows(1);
 
-  // Dropdown Selection 1: Khóa coaching bạn quan tâm (Figma 12-3320)
-  var courseRule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(COACHING_COURSES_LIST, true)
-    .build();
-  sheet.getRange("F2:F500").setDataValidation(courseRule);
+  // Tên khoá học do CMS quản lý nên cột này không giới hạn bằng dropdown
+  sheet.getRange("F2:F500").clearDataValidations();
 
   // Dropdown Selection 2: Cam kết xuất hiện đúng giờ (Figma 12-3320)
   var attendanceRule = SpreadsheetApp.newDataValidation()

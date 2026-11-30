@@ -2,10 +2,12 @@
 
 import { useEffect } from "react";
 import LeadForm from "./LeadForm";
+import type { LeadCourseOption } from "@/lib/modules/leads/course-options";
 
 interface LeadModalProps {
   isOpen: boolean;
   onClose: () => void;
+  courses: LeadCourseOption[];
   defaultCourseId?: string;
   ctaLocation?: string;
   initialEmail?: string;
@@ -14,7 +16,8 @@ interface LeadModalProps {
 export default function LeadModal({
   isOpen,
   onClose,
-  defaultCourseId = "sql-for-data-analytics",
+  courses,
+  defaultCourseId,
   ctaLocation = "modal_trigger",
   initialEmail = "",
 }: LeadModalProps) {
@@ -75,7 +78,8 @@ export default function LeadModal({
 
         {/* Modal Form Body */}
         <LeadForm
-          key={defaultCourseId}
+          key={defaultCourseId ?? "general"}
+          courses={courses}
           formId={`modal_form_${ctaLocation}`}
           ctaId={`modal_submit_${ctaLocation}`}
           defaultCourseId={defaultCourseId}

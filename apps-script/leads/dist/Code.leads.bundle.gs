@@ -3,7 +3,7 @@
  * DATAWITHLY LEADS CRM - GOOGLE APPS SCRIPT BUNDLE (LIGHTWEIGHT & SECURE)
  * ==============================================================================
  * Phiên bản: 2.2.0 (DataWithLy Leads CRM Engine)
- * Thời gian đóng gói: 2026-11-30T13:49:35.946Z
+ * Thời gian đóng gói: 2026-11-30T13:51:51.219Z
  * ==============================================================================
  */
 
@@ -75,14 +75,6 @@ var CONFIG = {
 
   LOCK_TIMEOUT_MS: 10000
 };
-
-var COACHING_COURSES_LIST = [
-  "End-to-End Analytics with SQL & Dashboard Design",
-  "SQL for Data Analytics",
-  "Analytical Thinking & Dashboard Design",
-  "Combo SQL & Looker Studio",
-  "Tư vấn lộ trình 1-1"
-];
 
 var ATTENDANCE_COMMITMENTS_LIST = [
   "Tôi chắc chắn",
@@ -350,11 +342,8 @@ function setupLeadsCrmTable() {
   sheet.setRowHeight(1, 36);
   sheet.setFrozenRows(1);
 
-  // Dropdown Selection 1: Khóa coaching bạn quan tâm (Figma 12-3320)
-  var courseRule = SpreadsheetApp.newDataValidation()
-    .requireValueInList(COACHING_COURSES_LIST, true)
-    .build();
-  sheet.getRange("F2:F500").setDataValidation(courseRule);
+  // Tên khoá học do CMS quản lý nên cột này không giới hạn bằng dropdown
+  sheet.getRange("F2:F500").clearDataValidations();
 
   // Dropdown Selection 2: Cam kết xuất hiện đúng giờ (Figma 12-3320)
   var attendanceRule = SpreadsheetApp.newDataValidation()

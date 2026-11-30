@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import LeadModal from "./LeadModal";
+import type { LeadCourseOption } from "@/lib/modules/leads/course-options";
 
 export interface OpenLeadModalOptions {
   courseId?: string;
@@ -17,23 +18,20 @@ export function openLeadModal(options?: OpenLeadModalOptions) {
   }
 }
 
-export default function LeadModalManager() {
+export default function LeadModalManager({ courses }: { courses: LeadCourseOption[] }) {
   const [isOpen, setIsOpen] = useState(false);
-  const [courseId, setCourseId] = useState("sql-for-data-analytics");
+  const [courseId, setCourseId] = useState<string | undefined>(undefined);
   const [ctaLocation, setCtaLocation] = useState("page_cta");
   const [initialEmail, setInitialEmail] = useState("");
 
   useEffect(() => {
     const handleOpen = (e: Event) => {
       const customEvent = e as CustomEvent<OpenLeadModalOptions>;
-      if (customEvent.detail?.courseId) {
-        setCourseId(customEvent.detail.courseId);
-      }
+      // Luôn ghi đè để CTA chung không giữ khoá của lần mở trước
+      setCourseId(customEvent.detail?.courseId);
+      setInitialEmail(customEvent.detail?.initialEmail ?? "");
       if (customEvent.detail?.ctaLocation) {
         setCtaLocation(customEvent.detail.ctaLocation);
-      }
-      if (customEvent.detail?.initialEmail) {
-        setInitialEmail(customEvent.detail.initialEmail);
       }
       setIsOpen(true);
     };
@@ -48,6 +46,7 @@ export default function LeadModalManager() {
     <LeadModal
       isOpen={isOpen}
       onClose={() => setIsOpen(false)}
+      courses={courses}
       defaultCourseId={courseId}
       ctaLocation={ctaLocation}
       initialEmail={initialEmail}

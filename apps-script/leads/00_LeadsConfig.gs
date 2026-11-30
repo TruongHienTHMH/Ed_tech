@@ -51,14 +51,6 @@ var CONFIG = {
   LOCK_TIMEOUT_MS: 10000
 };
 
-var COACHING_COURSES_LIST = [
-  "End-to-End Analytics with SQL & Dashboard Design",
-  "SQL for Data Analytics",
-  "Analytical Thinking & Dashboard Design",
-  "Combo SQL & Looker Studio",
-  "Tư vấn lộ trình 1-1"
-];
-
 var ATTENDANCE_COMMITMENTS_LIST = [
   "Tôi chắc chắn",
   "Tôi cam kết"
