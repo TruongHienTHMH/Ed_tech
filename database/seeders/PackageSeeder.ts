@@ -7,7 +7,7 @@ export class PackageSeeder implements Seeder<PackagePricing> {
       {
         id: "pkg-combo-full",
         packageId: "combo-end-to-end",
-        name: "Combo End-to-End Analytics (SQL + Thinking + BI)",
+        name: "End-to-End Analytics with SQL & Dashboard Design",
         originalPrice: 6780000,
         salePrice: 5690000,
         badge: "Tiết Kiệm 1.080.000đ",

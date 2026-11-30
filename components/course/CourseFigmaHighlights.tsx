@@ -1,64 +1,38 @@
 "use client";
 
 import React from "react";
+import Image from "next/image";
 
-interface HighlightItem {
-  icon: string;
-  badge: string;
-  title: string;
-  description: string;
-}
-
-const HIGHLIGHTS: HighlightItem[] = [
-  {
-    icon: "🌱",
-    badge: "Người mới bắt đầu",
-    title: "Lộ trình từ con số 0",
-    description: "Không yêu cầu nền tảng IT hay toán chuyên sâu. Học từng bước từ tư duy dữ liệu đến viết truy vấn mượt mà.",
-  },
-  {
-    icon: "💼",
-    badge: "Ứng dụng doanh nghiệp",
-    title: "Dữ liệu & Case Study thật",
-    description: "Thực hành trên bộ dữ liệu lớn thực tế từ E-commerce, Fintech và Ngân hàng hàng đầu Việt Nam.",
-  },
-  {
-    icon: "🎯",
-    badge: "Đồng hành 1-on-1",
-    title: "Mentor sửa bài & Phỏng vấn",
-    description: "Mentor Hứa Thảo Lý trực tiếp review code, góp ý bài tập hàng tuần và sửa CV/Portfolio 1:1 sát tuyển dụng.",
-  },
+const HIGHLIGHTS: string[] = [
+  "Bạn là người mới bắt đầu và muốn xây dựng nền tảng Data Analytics theo một lộ trình có hệ thống",
+  "Bạn là sinh viên hoặc người đang định hướng/chuyển hướng sang Data Analyst",
+  "Thực hành dữ liệu thật & Case Study doanh nghiệp cùng Mentor review 1-1 sát tuyển dụng",
 ];
 
 export default function CourseFigmaHighlights() {
   return (
-    <section className="mb-12">
-      <div className="flex items-center gap-3 mb-6">
-        <span className="w-2.5 h-6 bg-[#AF445A] rounded-full inline-block" />
-        <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
-          Điểm nổi bật của khóa học
-        </h2>
-      </div>
+    <section className="mb-12 flex flex-col gap-6" id="highlights">
+      <h2 className="font-heading font-medium text-[28px] sm:text-[32px] leading-[40px] tracking-[-1.28px] text-[#252525]">
+        Điểm nổi bật
+      </h2>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-        {HIGHLIGHTS.map((item, index) => (
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        {HIGHLIGHTS.map((text, index) => (
           <div
             key={index}
-            className="group relative bg-[#FBF9FA] hover:bg-white border border-[#EFE5E7] hover:border-[#AF445A]/40 rounded-2xl p-6 transition-all duration-300 shadow-sm hover:shadow-md"
+            className="bg-white border border-[#e9e9ec] rounded-[12px] p-4 flex flex-col gap-3 h-full hover:border-[#AF445A]/30 hover:shadow-sm transition-all duration-200"
           >
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-3xl p-3 bg-white rounded-xl shadow-xs border border-gray-100 group-hover:scale-110 transition-transform">
-                {item.icon}
-              </span>
-              <span className="text-xs font-semibold px-2 py-2 text-[#AF445A]">
-                {item.badge}
-              </span>
+            <div className="w-12 h-12 rounded-[9px] bg-[#EEE8FD] p-[9px] flex items-center justify-center shrink-0">
+              <Image
+                src="/assets/decorations/highlight-icon.png"
+                alt="Highlight icon"
+                width={30}
+                height={30}
+                className="w-[30px] h-[30px] object-contain"
+              />
             </div>
-            <h3 className="text-lg font-bold text-gray-900 mb-2 group-hover:text-[#AF445A] transition-colors">
-              {item.title}
-            </h3>
-            <p className="text-sm text-gray-600 leading-relaxed">
-              {item.description}
+            <p className="text-[16px] leading-[22px] font-normal text-[#646473] break-words">
+              {text}
             </p>
           </div>
         ))}
@@ -66,4 +40,3 @@ export default function CourseFigmaHighlights() {
     </section>
   );
 }
-

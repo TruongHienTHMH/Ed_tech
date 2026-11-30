@@ -166,6 +166,7 @@ export interface BlogPost {
   excerpt: string;
   description?: string;               // Short / SEO description
   contentMarkdown?: string;
+  thumbnailUrl?: string;
   coverImageUrl?: string;
   authorName: string;
   authorAvatarUrl?: string;

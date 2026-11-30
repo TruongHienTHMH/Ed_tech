@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
 import { Course } from "@/lib/cms/types";
 
 interface CourseFigmaOverviewProps {
@@ -9,61 +8,82 @@ interface CourseFigmaOverviewProps {
 }
 
 export default function CourseFigmaOverview({ course }: CourseFigmaOverviewProps) {
-  // 1. Khóa học này dành cho ai
+  const descriptionText =
+    course.description ||
+    course.tagline ||
+    "Xây dựng tư duy phân tích dữ liệu bài bản, từ xác định vấn đề và metrics đến trực quan hóa dữ liệu và thiết kế Dashboard hỗ trợ ra quyết định.";
+
   const whoIsForList =
     course.whoIsFor && course.whoIsFor.length > 0
       ? course.whoIsFor
       : [
-          "Người mới bắt đầu chưa có kiến thức về lập trình hay cơ sở dữ liệu.",
-          "Nhân sự Marketing, Vận hành, Tài chính muốn tự động hóa việc làm báo cáo.",
-          "Sinh viên hoặc người đi làm muốn chuyển ngành sang vị trí Data Analyst.",
+          "Bạn là người mới bắt đầu và muốn xây dựng nền tảng Data Analytics theo một lộ trình có hệ thống",
+          "Bạn là sinh viên hoặc người đang định hướng/chuyển hướng sang Data Analyst",
+          "Bạn đã biết một phần SQL hoặc Data Analytics nhưng kiến thức còn rời rạc",
+          "Bạn muốn học cả kỹ năng xử lý dữ liệu và tư duy phân tích thay vì chỉ học công cụ",
         ];
 
-  // 2. Yêu cầu đầu vào
+  const outcomesList =
+    course.outcomes && course.outcomes.length > 0
+      ? course.outcomes
+      : [
+          "Sử dụng SQL để truy vấn, tổng hợp, kết hợp và làm sạch dữ liệu",
+          "Tiếp cận Business Problem theo một quy trình có hệ thống",
+          "Xác định Metrics phù hợp với từng bài toán",
+          "Phân tích dữ liệu và đưa ra Insight, đồng thời đưa ra đề xuất hành động",
+          "Trực quan hóa dữ liệu và xây dựng dashboard",
+        ];
+
   const inputRequirementText =
     course.inputRequirement ||
     (course.slug === "data-analytical-thinking"
       ? "Học viên cần có kiến thức SQL cơ bản, bao gồm truy vấn, lọc, tổng hợp và kết hợp dữ liệu."
-      : "Không yêu cầu kiến thức lập trình hay toán cao cấp từ trước. Bạn chỉ cần chuẩn bị máy tính cá nhân (Windows hoặc macOS) và tinh thần học hỏi nghiêm túc.");
+      : "Khóa học không yêu cầu kiến thức đầu vào");
 
   return (
-    <section className="mb-12" id="overview">
-      {/* Title */}
-      <div className="flex items-center gap-3 mb-6">
-        <span className="w-2.5 h-6 bg-[#AF445A] rounded-full inline-block" />
+    <section
+      id="overview"
+      className="mb-12 flex flex-col gap-5 text-base sm:text-[18px] leading-[26px] break-words"
+    >
+
+      <div className="flex items-center">
         <h2 className="text-2xl font-bold text-gray-900 tracking-tight">
           Chi tiết khóa học
         </h2>
       </div>
 
-      {/* Khóa học dành cho ai? */}
-      <div className="bg-[#FAF7F8] border border-[#EFE5E7] rounded-2xl p-6 mb-6">
-        <h3 className="text-base font-bold text-gray-900 mb-4 flex items-center gap-2">
-          <span>👥</span> Khóa học này dành cho ai?
-        </h3>
-        <ul className="space-y-3 text-sm text-gray-700">
+      {/* 1. Mô tả khóa học (Figma Node 12:1927) */}
+      <div className="flex flex-col gap-2">
+        <h2 className="font-semibold text-[#252525]">Mô tả khóa học:</h2>
+        <p className="font-normal text-[#6c6c6c]">{descriptionText}</p>
+      </div>
+
+      {/* 2. Khóa học dành cho bạn nếu (Figma Node 12:1930) */}
+      <div className="flex flex-col gap-2">
+        <h3 className="font-semibold text-[#252525]">Khóa học dành cho bạn nếu:</h3>
+        <ul className="list-disc pl-7 space-y-1 text-[#737373] font-normal">
           {whoIsForList.map((item, idx) => (
-            <li key={idx} className="flex items-center gap-4">
-              <Image
-                src="/assets/decorations/verify.svg"
-                alt="check"
-                width={18}
-                height={18}
-                className="w-4.5 h-4.5 shrink-0 mt-0.5 object-contain"
-              />
-              <span className="leading-relaxed">{item}</span>
-            </li>
+            <li key={idx}>{item}</li>
           ))}
         </ul>
       </div>
 
-      {/* Input Requirement */}
-      <div className="p-4 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl flex items-center gap-3 text-sm text-emerald-900">
-        <span className="text-xl shrink-0">💡</span>
-        <div className="leading-relaxed">
-          <span className="font-bold">Yêu cầu đầu vào: </span>
-          <span>{inputRequirementText}</span>
-        </div>
+      {/* 3. Sau khóa học bạn có thể (Figma Node 12:1933 - Thay thế CourseOutcomes) */}
+      <div id="outcomes" className="flex flex-col gap-2">
+        <h3 className="font-semibold text-[#252525]">Sau khóa học bạn có thể:</h3>
+        <ul className="list-disc pl-7 space-y-1 text-[#737373] font-normal">
+          {outcomesList.map((item, idx) => (
+            <li key={idx}>{item}</li>
+          ))}
+        </ul>
+      </div>
+
+      {/* 4. Yêu cầu đầu vào (Figma Node 12:1936) */}
+      <div className="flex flex-col gap-2">
+        <h3 className="font-semibold text-[#252525]">Yêu cầu đầu vào:</h3>
+        <ul className="list-disc pl-7 space-y-1 text-[#737373] font-normal">
+          <li>{inputRequirementText}</li>
+        </ul>
       </div>
     </section>
   );

@@ -2,7 +2,9 @@ import React from "react";
 import Image from "next/image";
 import { Badge } from "@/components/common/Badge";
 
-const COMMUNITY_URL = "https://community-lydata.vercel.app/";
+// const COMMUNITY_URL = "https://community-lydata.vercel.app/";
+const COMMUNITY_URL = "#";
+
 
 export default function CommunitySection() {
   return (
@@ -65,7 +67,7 @@ export default function CommunitySection() {
           rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-2.5 px-7 sm:px-8 py-3.5 rounded-[12px] font-bold text-white shadow-[0_8px_24px_rgba(175,68,90,0.35)] hover:shadow-[0_12px_28px_rgba(175,68,90,0.48)] transition-all duration-200 text-sm sm:text-base bg-gradient-to-r from-[#AF445A] to-[#784080] hover:opacity-95 hover:-translate-y-0.5 active:scale-[0.98]"
         >
-          <span>Khám phá Community ngay</span>
+          <span>Comming Soon ...</span>
           <svg
             className="w-4 h-4 sm:w-5 sm:h-5"
             fill="none"

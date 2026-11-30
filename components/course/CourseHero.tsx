@@ -38,9 +38,9 @@ export default function CourseHero({ course }: CourseHeroProps) {
         </nav>
 
         {/* Hero Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           {/* Left Column: Meta & Call to Actions */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
+          <div className="flex flex-col gap-6">
             {/* Badges (Figma Node 12:1427) */}
             <div className="flex flex-wrap items-center gap-2.5">
               <Badge variant="primary" size="sm">
@@ -110,22 +110,20 @@ export default function CourseHero({ course }: CourseHeroProps) {
             </div>
           </div>
 
-          {/* Right Column: Hero Visual Card */}
-          <div className="lg:col-span-5">
-            <div className="relative rounded-2xl lg:rounded-3xl overflow-hidden border border-white/10 shadow-2xl bg-[#252525]">
-              <div className="relative aspect-[4/3] w-full">
-                <SafeImage
-                  src={resolveImageUrl(course.coverImageUrl, "course", course.slug || course.id)}
-                  fallbackSrc={getFigmaFallback("course", course.slug || course.id)}
-                  alt={course.title}
-                  fill
-                  className="object-cover"
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 40vw"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1F242F] via-transparent to-transparent opacity-80" />
-              </div>
-            </div>
+          {/* Right Column: Hero Visual Card (50% width, hugs natural image ratio with no gaps) */}
+          <div className="relative w-full rounded-2xl lg:rounded-3xl overflow-hidden border border-white/10 shadow-2xl">
+            <SafeImage
+              src={resolveImageUrl(course.coverImageUrl, "course", course.slug || course.id)}
+              fallbackSrc={getFigmaFallback("course", course.slug || course.id)}
+              alt={course.title}
+              width={1200}
+              height={675}
+              containerClassName="w-full"
+              className="w-full h-auto block"
+              priority
+              sizes="(max-width: 1024px) 100vw, 560px"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-[#1F242F] via-transparent to-transparent opacity-80 pointer-events-none" />
           </div>
         </div>
       </div>

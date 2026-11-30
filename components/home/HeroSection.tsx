@@ -253,7 +253,6 @@ export default function HeroSection() {
           {/* 5 Overlapping Student Avatars */}
           <div className="flex -space-x-2 items-center">
             {[
-              "/assets/figma/08742fdf977fc095f72d070c8238ee5aa891910d.png",
               "/assets/figma/e40866062bc7c3587c903859bd52be66623217cc.png",
               "/assets/figma/2fc0a1c70056162f5d32de1029e4b71d620e97c4.png",
               "/assets/figma/2a57d0c1a2a65bb9e121f9545459faf7c1b50587.png",

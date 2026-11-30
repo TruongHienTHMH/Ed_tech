@@ -428,6 +428,12 @@ export class SanityClient {
           "blog",
           slug
         );
+        const coverUrl = buildSanityImageUrl(
+          b.cover_image || b.thumbnail,
+          b.coverImageUrl || b.thumbnailUrl,
+          "blog",
+          slug
+        );
         const excerpt = String(b.excerpt || "");
         return {
           id: String(b._id || slug),
@@ -437,7 +443,8 @@ export class SanityClient {
           description: excerpt,
           excerpt,
           contentMarkdown: String(b.content_markdown || excerpt),
-          coverImageUrl: thumbUrl,
+          thumbnailUrl: thumbUrl,
+          coverImageUrl: coverUrl,
           authorName: String(b.authorName || "Hứa Thảo Lý"),
           authorAvatarUrl: b.authorAvatarUrl ? String(b.authorAvatarUrl) : "/assets/mentor/ly.png",
           publishedAt: String(b.published_at || new Date().toISOString().split("T")[0]),
