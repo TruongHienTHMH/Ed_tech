@@ -3,14 +3,11 @@
  * ==============================================================================
  * CLASP DEPLOYMENT MANAGER (MULTI-TARGET GOOGLE SHEETS PUSHER)
  * ==============================================================================
- * Cho phép điều phối việc push mã nguồn Apps Script và HTML lên 2 Sheets đích:
+ * Push mã nguồn Apps Script và HTML của CMS lên Sheet đích:
  * 1. Sheet 1: CMS Content Master (Sử dụng cấu hình .clasp.content.json)
- * 2. Sheet 2: Private Leads & CRM (Sử dụng cấu hình .clasp.leads.json)
  * ==============================================================================
  * Cách dùng:
  * - node scripts/push-gas.js content   (hoặc npm run push:content)
- * - node scripts/push-gas.js leads     (hoặc npm run push:leads)
- * - node scripts/push-gas.js all       (hoặc npm run push:all)
  * ==============================================================================
  */
 
@@ -21,19 +18,16 @@ const { execSync } = require("child_process");
 const rootDir = path.resolve(__dirname, "..");
 const claspRoot = path.join(rootDir, ".clasp.json");
 const contentClasp = path.join(rootDir, ".clasp.content.json");
-const leadsClasp = path.join(rootDir, ".clasp.leads.json");
 
 const target = (process.argv[2] || "").toLowerCase().trim();
 
-if (!["content", "cms", "leads", "all"].includes(target)) {
+if (!["content", "cms"].includes(target)) {
   console.log(`
 ==============================================================================
 ⚠️ HƯỚNG DẪN SỬ DỤNG BỘ ĐIỀU PHỐI PUSH APPS SCRIPT
 ==============================================================================
 Vui lòng chỉ định đích cần Push:
   1. npm run push:cms (hoặc npm run push:content) -> Push code lên Spreadsheet 1 (CMS Content Master)
-  2. npm run push:leads                           -> Push code lên Spreadsheet 2 (Private Leads & CRM)
-  3. npm run push:all                             -> Push code tuần tự lên cả 2 Spreadsheets
 ==============================================================================
 `);
   process.exit(1);
@@ -85,24 +79,5 @@ function pushTarget(targetName, configFile) {
   }
 }
 
-if (target === "content" || target === "cms") {
-  const ok = pushTarget("CMS Content Master", contentClasp);
-  process.exit(ok ? 0 : 1);
-} else if (target === "leads") {
-  const ok = pushTarget("Private Leads & CRM", leadsClasp);
-  process.exit(ok ? 0 : 1);
-} else if (target === "all") {
-  console.log(`\n==============================================================================`);
-  console.log(`🌐 BẮT ĐẦU PUSH TUẦN TỰ LÊN CẢ 2 GOOGLE SPREADSHEETS`);
-  console.log(`==============================================================================`);
-  const okContent = pushTarget("CMS Content Master", contentClasp);
-  const okLeads = pushTarget("Private Leads & CRM", leadsClasp);
-
-  if (okContent && okLeads) {
-    console.log(`\n🎉 TẤT CẢ 2 SPREADSHEETS ĐÃ ĐƯỢC PUSH CODE ĐỒNG BỘ 100%!`);
-    process.exit(0);
-  } else {
-    console.error(`\n⚠️ Có ít nhất 1 đích push chưa hoàn tất.`);
-    process.exit(1);
-  }
-}
+const ok = pushTarget("CMS Content Master", contentClasp);
+process.exit(ok ? 0 : 1);

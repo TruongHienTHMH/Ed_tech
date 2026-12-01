@@ -3,7 +3,7 @@
 import React from "react";
 import Image from "next/image";
 import { Course } from "@/lib/cms/types";
-import { openLeadModal } from "@/components/forms/LeadModalManager";
+import { openRegistrationForm } from "@/lib/registration";
 import { Button } from "@/components/common/Button";
 import { SafeImage } from "@/components/common/SafeImage";
 import { resolveImageUrl, getFigmaFallback } from "@/lib/constants/image-fallbacks";
@@ -54,7 +54,7 @@ export default function CourseFigmaStickySidebar({
   };
 
   const handleRegisterClick = () => {
-    openLeadModal({
+    openRegistrationForm({
       courseId: course.id,
       ctaLocation: "sticky_sidebar_cta",
     });

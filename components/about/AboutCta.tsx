@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { openLeadModal } from "@/components/forms/LeadModalManager";
+import { openRegistrationForm } from "@/lib/registration";
 
 export default function AboutCta() {
   return (
@@ -32,7 +32,7 @@ export default function AboutCta() {
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-4">
               <button
                 type="button"
-                onClick={() => openLeadModal({ ctaLocation: "about_bottom_cta" })}
+                onClick={() => openRegistrationForm({ ctaLocation: "about_bottom_cta" })}
                 className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-semibold text-[#8B1D2C] bg-white hover:bg-neutral-100 shadow-md transition-all transform hover:-translate-y-0.5 active:translate-y-0"
               >
                 Đăng ký tư vấn 1-on-1 miễn phí

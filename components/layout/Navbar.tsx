@@ -6,7 +6,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { ChevronDown, Menu, X } from "@/components/common/Icons";
 import { Button } from "@/components/common/Button";
-import { openLeadModal } from "@/components/forms/LeadModalManager";
+import { openRegistrationForm } from "@/lib/registration";
 import { seedCourses } from "@/data/seed-data";
 import { Course } from "@/lib/cms/types";
 
@@ -225,7 +225,7 @@ export default function Navbar({
             size="md"
             onClick={() => {
               if (onRegisterClick) onRegisterClick();
-              else openLeadModal({ ctaLocation: "navbar_cta" });
+              else openRegistrationForm({ ctaLocation: "navbar_cta" });
             }}
             className="font-semibold text-sm sm:text-[15px]"
           >
@@ -354,7 +354,7 @@ export default function Navbar({
               onClick={() => {
                 setMobileMenuOpen(false);
                 if (onRegisterClick) onRegisterClick();
-                else openLeadModal({ ctaLocation: "navbar_mobile_drawer" });
+                else openRegistrationForm({ ctaLocation: "navbar_mobile_drawer" });
               }}
               className="font-semibold text-base py-3 shadow-md"
             >

@@ -6,7 +6,7 @@ import { Course } from "@/lib/cms/types";
 import { Clock, Video, ChevronRight } from "@/components/common/Icons";
 import { Badge } from "@/components/common/Badge";
 import { Button } from "@/components/common/Button";
-import { openLeadModal } from "@/components/forms/LeadModalManager";
+import { openRegistrationForm } from "@/lib/registration";
 import { SafeImage } from "@/components/common/SafeImage";
 import { resolveImageUrl, getFigmaFallback } from "@/lib/constants/image-fallbacks";
 
@@ -81,7 +81,7 @@ export default function CourseHero({ course }: CourseHeroProps) {
                 variant="primary"
                 size="lg"
                 onClick={() =>
-                  openLeadModal({
+                  openRegistrationForm({
                     courseId: course.id,
                     ctaLocation: "course_hero_primary",
                   })

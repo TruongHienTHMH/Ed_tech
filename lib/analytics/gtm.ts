@@ -112,67 +112,14 @@ export function trackClickZalo(params: {
   });
 }
 
-// 5. form_start
-export function trackFormStart(params: {
-  form_id: string;
+// 5. click_register (mở Google Form đăng ký khóa học)
+export function trackClickRegister(params: {
+  cta_location: string;
   course_id?: string;
 }): void {
-  pushToDataLayer("form_start", {
-    form_id: params.form_id,
+  pushToDataLayer("click_register", {
+    cta_id: "google_form_register",
+    cta_location: params.cta_location,
     course_id: params.course_id || "general",
-  });
-}
-
-// 6. form_submit_attempt
-export function trackFormSubmitAttempt(params: {
-  form_id: string;
-  submission_id: string;
-  course_id?: string;
-}): void {
-  pushToDataLayer("form_submit_attempt", {
-    form_id: params.form_id,
-    submission_id: params.submission_id,
-    course_id: params.course_id || "general",
-  });
-}
-
-// 7. generate_lead (EMITTED ONLY AFTER SERVER CONFIRMATION)
-export function trackGenerateLead(params: {
-  form_id: string;
-  submission_id: string;
-  course_id?: string;
-  status: "stored" | "duplicate";
-}): void {
-  pushToDataLayer("generate_lead", {
-    form_id: params.form_id,
-    submission_id: params.submission_id,
-    course_id: params.course_id || "general",
-    lead_status: params.status,
-  });
-}
-
-// 8. form_submit_error
-export function trackFormSubmitError(params: {
-  form_id: string;
-  submission_id: string;
-  error_type: string;
-}): void {
-  pushToDataLayer("form_submit_error", {
-    form_id: params.form_id,
-    submission_id: params.submission_id,
-    error_type: params.error_type,
-  });
-}
-
-// 9. form_retry
-export function trackFormRetry(params: {
-  form_id: string;
-  submission_id: string;
-  retry_count: number;
-}): void {
-  pushToDataLayer("form_retry", {
-    form_id: params.form_id,
-    submission_id: params.submission_id,
-    retry_count: params.retry_count,
   });
 }

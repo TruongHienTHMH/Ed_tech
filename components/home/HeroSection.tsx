@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
-import { openLeadModal } from "@/components/forms/LeadModalManager";
+import { openRegistrationForm } from "@/lib/registration";
 import RoadmapCard, { RoadmapStage } from "@/components/home/RoadmapCard";
 
 const ROADMAP_STAGES: RoadmapStage[] = [
@@ -240,7 +240,7 @@ export default function HeroSection() {
           <div className="mt-6 sm:mt-7 flex justify-center">
             <button
               type="button"
-              onClick={() => openLeadModal({ ctaLocation: "hero_roadmap" })}
+              onClick={() => openRegistrationForm({ ctaLocation: "hero_roadmap" })}
               className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-[12px] font-bold text-white shadow-md hover:shadow-xl transition-all duration-200 text-sm sm:text-base cursor-pointer bg-gradient-to-r from-[#784080] to-[#AF445A] hover:opacity-95 active:scale-[0.98]"
             >
               Khám phá lộ trình chi tiết &rarr;

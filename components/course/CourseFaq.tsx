@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from "react";
 import { ChevronDown } from "@/components/common/Icons";
-import LeadForm from "@/components/forms/LeadForm";
 import { FAQ } from "@/lib/cms/types";
 
 interface FaqItem {
@@ -131,50 +130,7 @@ export default function CourseFaq({ courseId, courseTitle, faqs = [] }: CourseFa
               })}
             </div>
 
-            {/* Quick Helper Note */}
-            {/* <div className="mt-6 p-4 rounded-2xl bg-neutral-50 border border-neutral-200/70 flex items-center gap-3 text-xs sm:text-sm text-neutral-600">
-              <span className="text-base shrink-0">💬</span>
-              <span>
-                Bạn còn câu hỏi khác? Hãy điền biểu mẫu tư vấn bên cạnh hoặc liên hệ qua Hotline/Zalo để được Mentor giải đáp trực tiếp.
-              </span>
-            </div> */}
           </div>
-
-          {/* Right Column: Embedded Lead Consultation Form (5 cols) */}
-          {/* <div className="lg:col-span-5 bg-gradient-to-b from-[#FAF7F8] to-white border border-[#EFE5E7] rounded-3xl p-6 sm:p-8 shadow-sm lg:sticky lg:top-24">
-            <div className="mb-5">
-              <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#8B1D2C]/10 text-xs font-bold text-[#8B1D2C] uppercase tracking-wider mb-2">
-                Tư Vấn Miễn Phí 1:1
-              </span>
-              <h3 className="font-heading font-bold text-xl sm:text-2xl text-[#252525]">
-                Nhận Lộ Trình Học Phù Hợp
-              </h3>
-              <p className="text-xs sm:text-sm text-neutral-600 mt-1.5 leading-relaxed">
-                Điền thông tin để Mentor Hứa Thảo Lý tư vấn chi tiết về khóa học{" "}
-                <strong className="text-neutral-900 font-semibold">{courseTitle}</strong>.
-              </p>
-            </div>
-            <div className="grid grid-cols-3 gap-2 py-3 px-2 mb-5 rounded-xl bg-white border border-[#EFE5E7] text-center text-[11px] sm:text-xs font-medium text-neutral-700">
-              <div className="flex flex-col items-center gap-0.5">
-                <span className="text-xs">⚡</span>
-                <span>Tư vấn trong 15p</span>
-              </div>
-              <div className="flex flex-col items-center gap-0.5 border-x border-neutral-200/60">
-                <span className="text-xs">🎯</span>
-                <span>Đúng năng lực</span>
-              </div>
-              <div className="flex flex-col items-center gap-0.5">
-                <span className="text-xs">🔒</span>
-                <span>Bảo mật 100%</span>
-              </div>
-            </div>
-
-            <LeadForm
-              formId={`course_detail_embedded_${courseId}`}
-              ctaId={`btn_submit_embedded_${courseId}`}
-              defaultCourseId={courseId}
-            />
-          </div> */}
 
         </div>
       </div>
