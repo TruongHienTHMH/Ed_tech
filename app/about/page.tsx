@@ -51,7 +51,7 @@ export default async function AboutPage() {
 
       <main className="flex-1">
         {/* 1. Hero Introduction */}
-        <AboutHero />
+        <AboutHero zaloUrl={settings?.zaloUrl} />
 
         {/* 2. Key Metrics & Experience Milestones */}
         <AboutExperience />
