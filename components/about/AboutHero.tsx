@@ -35,12 +35,6 @@ const SOCIAL_LINKS: SocialLink[] = [
     ariaLabel: "Facebook Mentor Hứa Thảo Lý",
     iconSrc: "/assets/icons/facebook.svg",
   },
-  {
-    name: "Zalo",
-    url: "https://zalo.me/0769361960",
-    ariaLabel: "Zalo Mentor Hứa Thảo Lý (0769 361 960)",
-    iconSrc: "/assets/figma/08742fdf977fc095f72d070c8238ee5aa891910d.png",
-  },
 ];
 
 export default function AboutHero() {
