@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { openLeadModal } from "@/components/forms/LeadModalManager";
+import { openRegistrationForm } from "@/lib/registration";
 
 export interface BlogSidebarMiniCardProps {
   courseId?: string;
@@ -30,7 +30,7 @@ export default function BlogSidebarMiniCard({
       <button
         type="button"
         onClick={() =>
-          openLeadModal({
+          openRegistrationForm({
             courseId,
             ctaLocation: "blog_sidebar_mini_card",
           })

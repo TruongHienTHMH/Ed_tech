@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { Course } from "@/lib/cms/types";
 import { Check, CheckCircle2 } from "@/components/common/Icons";
-import { openLeadModal } from "@/components/forms/LeadModalManager";
+import { openRegistrationForm } from "@/lib/registration";
 
 interface CourseComboUpsellProps {
   course: Course;
@@ -119,7 +119,7 @@ export default function CourseComboUpsell({ course }: CourseComboUpsellProps) {
             <button
               type="button"
               onClick={() =>
-                openLeadModal({
+                openRegistrationForm({
                   courseId: course.id,
                   ctaLocation: "course_pricing_single",
                 })
@@ -205,7 +205,7 @@ export default function CourseComboUpsell({ course }: CourseComboUpsellProps) {
                 <button
                   type="button"
                   onClick={() =>
-                    openLeadModal({
+                    openRegistrationForm({
                       courseId: "end-to-end-analytics",
                       ctaLocation: "course_pricing_combo_upsell",
                     })

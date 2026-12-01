@@ -9,7 +9,7 @@ export const openApiSpec = {
     title: "DataWithLy Educational Platform API",
     version: "1.0.0",
     description:
-      "Tài liệu kỹ thuật API chính thức cho nền tảng giáo dục DataWithLy (Mentor Hứa Thảo Lý). Bao gồm các dịch vụ kết nối Google Sheets, giám sát sức khỏe hệ thống, thu thập Lead học viên, On-demand ISR Revalidation và lưu trữ hình ảnh Cloudflare R2.",
+      "Tài liệu kỹ thuật API chính thức cho nền tảng giáo dục DataWithLy (Mentor Hứa Thảo Lý). Bao gồm các dịch vụ kết nối Google Sheets, giám sát sức khỏe hệ thống, On-demand ISR Revalidation và lưu trữ hình ảnh Cloudflare R2.",
     contact: {
       name: "DataWithLy Engineering Team",
       email: "tech@datawithly.edu.vn",
@@ -26,10 +26,6 @@ export const openApiSpec = {
     {
       name: "Observability & Health",
       description: "Endpoint kiểm tra tình trạng kết nối Google Sheets, bộ nhớ RAM Node.js và Cloudflare Storage",
-    },
-    {
-      name: "Leads Ingestion",
-      description: "Tiếp nhận thông tin đăng ký tư vấn học viên, xác thực Zod và đồng bộ an toàn về Google Sheets",
     },
     {
       name: "CMS & Revalidation",
@@ -112,47 +108,6 @@ export const openApiSpec = {
         responses: {
           "200": {
             description: "Dữ liệu Google Sheets đã được đồng bộ và phân tích thành công",
-          },
-        },
-      },
-    },
-    "/api/leads": {
-      post: {
-        tags: ["Leads Ingestion"],
-        summary: "Nộp thông tin đăng ký tư vấn học viên",
-        description:
-          "Tiếp nhận họ tên, số điện thoại Việt Nam hợp lệ, email và khóa học quan tâm. Áp dụng Rate Limit (3 lượt/phút/IP) và bẫy bot Honeypot.",
-        requestBody: {
-          required: true,
-          content: {
-            "application/json": {
-              schema: {
-                $ref: "#/components/schemas/LeadInputDto",
-              },
-            },
-          },
-        },
-        responses: {
-          "200": {
-            description: "Lưu Lead thành công hoặc bẫy bot âm thầm",
-            content: {
-              "application/json": {
-                schema: {
-                  type: "object",
-                  properties: {
-                    ok: { type: "boolean", example: true },
-                    submissionId: { type: "string", example: "sub_12345678" },
-                    status: { type: "string", example: "stored" },
-                  },
-                },
-              },
-            },
-          },
-          "400": {
-            description: "Dữ liệu không hợp lệ (sai định dạng số điện thoại, thiếu họ tên)",
-          },
-          "429": {
-            description: "Vượt quá tần suất nộp (Rate limit: 3 lần/phút/IP)",
           },
         },
       },
@@ -312,19 +267,6 @@ export const openApiSpec = {
               rssMb: { type: "number" },
             },
           },
-        },
-      },
-      LeadInputDto: {
-        type: "object",
-        required: ["submission_id", "name", "phone"],
-        properties: {
-          submission_id: { type: "string", example: "sub_123456" },
-          name: { type: "string", example: "Nguyễn Minh Quân" },
-          phone: { type: "string", example: "0901234567" },
-          email: { type: "string", example: "minhquan.data@gmail.com" },
-          course_id: { type: "string", example: "sql-for-data-analytics" },
-          message: { type: "string", example: "Muốn học lớp buổi tối" },
-          _hp: { type: "string", description: "Honeypot field (bắt buộc rỗng)" },
         },
       },
     },

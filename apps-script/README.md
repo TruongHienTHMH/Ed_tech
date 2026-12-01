@@ -1,5 +1,7 @@
 # Hướng Dẫn Cài Đặt & Cấu Trúc Mã Nguồn Google Apps Script (CMS DataWithLy)
 
+> Từ 2026-12-01 website nhận đăng ký qua Google Form. Mã Apps Script nhận lead đã được gỡ; thư mục này chỉ còn phần CMS.
+
 - **Dành cho:** Mentor Hứa Thảo Lý & Đội ngũ Kỹ thuật
 - **Kiến trúc:** Modular Architecture (15 Scripts `.gs` + 10 Native HTML Modals `.html` + Entrypoint `Code.gs`)
 - **Bảo mật:** Enterprise Security qua `PropertiesService` (Zero Hardcoded Secret).
@@ -18,7 +20,7 @@ Dự án được phân tách thành các module chuyên biệt theo chuẩn Sin
 | **`01_SlugUtils.gs`** | Bộ chuyển đổi tiếng Việt chuẩn SEO, Auto-Versioning (`-v1`, `-v2`, `-v3`), Test Suite | Thuật toán SEO Slug chống trùng lặp, tự động hóa toàn diện. |
 | **`02_MenuAndTriggers.gs`** | Khởi tạo menu `🚀 DataWithLy CMS` (16 tính năng) & trigger `onEdit(e)` | Tự động hóa sinh ID/Slug và bắt sự kiện thời gian thực. |
 | **`03_TablesSetup.gs`** | Khởi tạo 11 Tab chuẩn hóa kèm dữ liệu mẫu và Dropdown Data Validation | Quản lý schema database bảng tính tập trung (11 Tab). |
-| **`04_WebAppEndpoints.gs`** | Endpoint `doGet` (xuất JSON) và `doPost` (nhận Leads, ghi 9 loại dữ liệu) | Định tuyến API Web App phục vụ website Next.js. |
+| **`04_WebAppEndpoints.gs`** | Endpoint `doGet` (xuất JSON) và `doPost` (ghi dữ liệu CMS) | Định tuyến API Web App phục vụ website Next.js. |
 | **`05_CourseModal.gs`** | Backend handler & hiển thị Modal Thêm Khóa học | Gọi `CourseModal.html` bản địa, xử lý lưu dữ liệu. |
 | **`06_Maintenance.gs`** | Data Linter, Soft-delete, Revalidation, Telegram Bot, Set Secret Prompt | Bộ công cụ bảo trì và đối soát dữ liệu. |
 | **`07_CurriculumModal.gs`** | Backend handler & hiển thị Modal Lộ trình học (Curriculum) | Gọi `CurriculumModal.html`, tự động tính số thứ tự chương. |

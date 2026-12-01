@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { openLeadModal } from "@/components/forms/LeadModalManager";
+import { openRegistrationForm } from "@/lib/registration";
 
 export interface BlogRelatedCourseBannerProps {
   category?: string;
@@ -64,7 +64,7 @@ export default function BlogRelatedCourseBanner({
           <button
             type="button"
             onClick={() =>
-              openLeadModal({
+              openRegistrationForm({
                 courseId: courseConfig.id,
                 ctaLocation: "blog_related_course_banner",
               })

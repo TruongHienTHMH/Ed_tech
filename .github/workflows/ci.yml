@@ -40,7 +40,7 @@ jobs:
       - name: 2. TypeScript Typecheck
         run: npm run typecheck
 
-      - name: 3. Run Automated Test Suites (GAS + Lead Security)
+      - name: 3. Run Automated Test Suites (GAS + Pricing)
         run: npm run test
 
       - name: 4. Verify Database Seeder Integrity

@@ -5,7 +5,7 @@ import Image from "next/image";
 import { Button } from "@/components/common/Button";
 import { Course, PackagePricing } from "@/lib/cms/types";
 import { buildComboPricing } from "@/lib/pricing/combo-pricing";
-import { openLeadModal } from "@/components/forms/LeadModalManager";
+import { openRegistrationForm } from "@/lib/registration";
 
 interface ComboPricingSectionProps {
   packages: PackagePricing[];
@@ -55,7 +55,7 @@ export default function ComboPricingSection({ packages, courses }: ComboPricingS
                     key={course.id}
                     className="border border-[#784080]/40 rounded-[12px] p-3.5 sm:p-4 lg:p-[18px] flex flex-col justify-between bg-white shadow-xs cursor-pointer hover:border-[#784080] transition-colors"
                     onClick={() =>
-                      openLeadModal({
+                      openRegistrationForm({
                         courseId: course.id,
                         ctaLocation: `combo_pricing_${course.id}`,
                       })
@@ -201,7 +201,7 @@ export default function ComboPricingSection({ packages, courses }: ComboPricingS
                 size="lg"
                 fullWidth
                 onClick={() =>
-                  openLeadModal({
+                  openRegistrationForm({
                     courseId: comboCourseId,
                     ctaLocation: "combo_pricing_combo_button",
                   })

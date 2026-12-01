@@ -2,6 +2,7 @@
 
 import React from "react";
 import Image from "next/image";
+import { openRegistrationForm } from "@/lib/registration";
 
 interface CourseFigmaInstructorProps {
   onOpenConsult?: () => void;
@@ -14,11 +15,7 @@ export default function CourseFigmaInstructor({ onOpenConsult }: CourseFigmaInst
     } else {
       // Trigger global lead modal event
       if (typeof window !== "undefined") {
-        window.dispatchEvent(
-          new CustomEvent("open-lead-modal", {
-            detail: { courseId: "sql-for-data-analytics", source: "instructor_card" },
-          })
-        );
+        openRegistrationForm({ courseId: "sql-for-data-analytics", ctaLocation: "instructor_card" });
       }
     }
   };

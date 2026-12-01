@@ -1,8 +1,8 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useCallback, useState } from "react";
 import Image from "next/image";
-import { X } from "@/components/common/Icons";
+import ZaloQrModal from "@/components/common/ZaloQrModal";
 import { seedSettings } from "@/data/seed-data";
 import { SystemSettings } from "@/lib/cms/types";
 
@@ -12,30 +12,12 @@ interface FloatingCtaProps {
 
 export default function FloatingCta({ settings = seedSettings }: FloatingCtaProps) {
   const [isZaloModalOpen, setIsZaloModalOpen] = useState(false);
+  const closeZaloModal = useCallback(() => setIsZaloModalOpen(false), []);
 
   const currentSettings = settings || seedSettings;
   const instagramUrl = currentSettings.instagramUrl || "https://www.instagram.com/datawithly/";
   const facebookUrl = currentSettings.facebookUrl || "https://www.facebook.com/datawithly.official1";
   const zaloUrl = currentSettings.zaloUrl || "https://zalo.me/0769361960";
-
-  useEffect(() => {
-    if (!isZaloModalOpen) return;
-
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        setIsZaloModalOpen(false);
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      document.body.style.overflow = originalOverflow;
-      window.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isZaloModalOpen]);
 
   return (
     <>
@@ -96,50 +78,7 @@ export default function FloatingCta({ settings = seedSettings }: FloatingCtaProp
         </div>
       </aside>
 
-      {/* Zalo QR Modal */}
-      {isZaloModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mã QR liên hệ Zalo"
-          onClick={() => setIsZaloModalOpen(false)}
-          className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-200"
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[360px] sm:max-w-[390px] bg-white rounded-3xl overflow-hidden shadow-2xl border border-white/20 p-4 flex flex-col items-center gap-3"
-          >
-            <button
-              type="button"
-              onClick={() => setIsZaloModalOpen(false)}
-              aria-label="Đóng mã QR Zalo"
-              className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-black/45 hover:bg-black/65 text-white flex items-center justify-center transition-colors cursor-pointer"
-            >
-              <X className="w-4 h-4" />
-            </button>
-
-            <div className="relative w-full rounded-2xl overflow-hidden">
-              <Image
-                src="/assets/mentor/qr-zalo.jpg"
-                alt="QR Zalo Hứa Thảo Lý"
-                width={760}
-                height={1140}
-                className="w-full h-auto block"
-                priority
-              />
-            </div>
-
-            <a
-              href={zaloUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full py-2.5 px-4 rounded-xl bg-[#0068FF] hover:bg-[#0057D9] text-white text-sm font-semibold text-center transition-colors"
-            >
-              Mở Zalo trực tiếp
-            </a>
-          </div>
-        </div>
-      )}
+      <ZaloQrModal isOpen={isZaloModalOpen} onClose={closeZaloModal} zaloUrl={zaloUrl} />
     </>
   );
 }

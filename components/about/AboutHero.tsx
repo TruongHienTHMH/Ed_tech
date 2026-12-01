@@ -1,11 +1,14 @@
 "use client";
 
-import React from "react";
+import React, { useCallback, useState } from "react";
 import Image from "next/image";
+import ZaloQrModal from "@/components/common/ZaloQrModal";
+import { trackClickZalo } from "@/lib/analytics/gtm";
 
 interface SocialLink {
   name: string;
-  url: string;
+  /** Bỏ trống: mục mở modal mã QR thay vì liên kết ngoài */
+  url?: string;
   iconSrc: string;
   ariaLabel: string;
 }
@@ -35,10 +38,22 @@ const SOCIAL_LINKS: SocialLink[] = [
     ariaLabel: "Facebook Mentor Hứa Thảo Lý",
     iconSrc: "/assets/icons/facebook.svg",
   },
+  {
+    name: "Zalo",
+    ariaLabel: "Zalo Mentor Hứa Thảo Lý (0769 361 960)",
+    iconSrc: "/assets/figma/08742fdf977fc095f72d070c8238ee5aa891910d.png",
+  },
 ];
 
-export default function AboutHero() {
+const SOCIAL_ITEM_CLASS =
+  "w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white border border-[#EFE5E7] flex items-center justify-center p-3 sm:p-3.5 hover:border-[#AF445A]/50 hover:bg-[#FFF5F6] hover:scale-105 active:scale-95 transition-all shadow-[0px_2px_8px_rgba(0,0,0,0.04)] cursor-pointer";
+
+export default function AboutHero({ zaloUrl }: { zaloUrl?: string }) {
+  const [isZaloModalOpen, setIsZaloModalOpen] = useState(false);
+  const closeZaloModal = useCallback(() => setIsZaloModalOpen(false), []);
+
   return (
+    <>
     <section className="relative overflow-hidden bg-white pt-28 pb-12 md:pt-36 md:pb-16">
       {/* Wave hand animation keyframes */}
       <style jsx>{`
@@ -112,25 +127,44 @@ export default function AboutHero() {
             {/* Social Icons Row (Kích thước chuẩn 4-point / 8-point grid: 48px - 56px) */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4 w-full pt-1">
               <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
-                {SOCIAL_LINKS.map((social) => (
-                  <a
-                    key={social.name}
-                    href={social.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={social.ariaLabel}
-                    className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white border border-[#EFE5E7] flex items-center justify-center p-3 sm:p-3.5 hover:border-[#AF445A]/50 hover:bg-[#FFF5F6] hover:scale-105 active:scale-95 transition-all shadow-[0px_2px_8px_rgba(0,0,0,0.04)]"
-                  >
+                {SOCIAL_LINKS.map((social) => {
+                  const icon = (
                     <Image
                       src={social.iconSrc}
                       alt={social.name}
                       width={28}
                       height={28}
                       className="w-6 h-6 sm:w-7 sm:h-7 object-contain"
-                      style={{ width: "auto", height: "auto" }}
                     />
-                  </a>
-                ))}
+                  );
+
+                  return social.url ? (
+                    <a
+                      key={social.name}
+                      href={social.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={social.ariaLabel}
+                      className={SOCIAL_ITEM_CLASS}
+                    >
+                      {icon}
+                    </a>
+                  ) : (
+                    <button
+                      key={social.name}
+                      type="button"
+                      onClick={() => {
+                        trackClickZalo({ cta_location: "about_hero_social" });
+                        setIsZaloModalOpen(true);
+                      }}
+                      aria-label={social.ariaLabel}
+                      aria-haspopup="dialog"
+                      className={SOCIAL_ITEM_CLASS}
+                    >
+                      {icon}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -154,5 +188,8 @@ export default function AboutHero() {
       </div>
     </div>
   </section>
+
+    <ZaloQrModal isOpen={isZaloModalOpen} onClose={closeZaloModal} zaloUrl={zaloUrl} />
+    </>
   );
 }
