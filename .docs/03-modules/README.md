@@ -8,7 +8,7 @@
   - [Nguồn chân lý dữ liệu (Database Schema SQL)](../references/database-schema.sql)
   - [Quy tắc nghiệp vụ BR-01 đến BR-13](../02-domain/business-rules.md)
   - [Thiết kế API & Swagger OpenAPI](../07-architecture/api-design.md)
-  - [Sổ tay vận hành cho Khách hàng](../09-handover/client-operations-guide.md)
+  - [Sổ tay vận hành cho Khách hàng](../09-handover/HANDOVER.md)
 
 ---
 

@@ -8,7 +8,7 @@
   - [Bảo vệ dữ liệu Lead & Xử lý lỗi](../07-architecture/lead-protection-and-errors.md)
   - [Kiến trúc Caching Đa Tầng & Chống Memory Leak](../07-architecture/caching-and-memory-optimization.md)
   - [Ghi chú lưu lead và email retry](../03-modules/M04-lead-capture/email-and-retry-notes.md)
-  - [Sổ tay vận hành cho Khách hàng](../09-handover/client-operations-guide.md)
+  - [Sổ tay vận hành cho Khách hàng](../09-handover/HANDOVER.md)
 
 ---
 

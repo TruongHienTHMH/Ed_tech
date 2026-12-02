@@ -5,8 +5,8 @@
 - **Người quản lý:** TechLead & DevOps Engineer
 - **Ngày cập nhật:** 2026-11-04
 - **Nguồn tham khảo:** 
-  - [Checklist bàn giao kỹ thuật](../09-handover/technical-handover-checklist.md)
-  - [Sổ tay vận hành cho Khách hàng](../09-handover/client-operations-guide.md)
+  - [Checklist bàn giao kỹ thuật](../09-handover/HANDOVER.md)
+  - [Sổ tay vận hành cho Khách hàng](../09-handover/HANDOVER.md)
   - [Tùy chọn hạ tầng & Hosting](../07-architecture/hosting-options.md)
 
 ---
@@ -20,7 +20,7 @@
 | **NFR-DEPLOY-003** | **Kiểm Tra Bản Dựng Tự Động (Build Pre-check)** | CI/CD Pipeline | Lệnh `npm run build` tự động chạy kiểm tra Type Checking (`tsc --noEmit`) và ESLint. Nếu phát sinh bất kỳ lỗi cú pháp, sai kiểu dữ liệu hoặc vi phạm quy tắc AGENTS.md, hệ thống lập tức hủy bỏ tiến trình build và từ chối xuất bản. | Cố tình tạo 1 lỗi kiểu dữ liệu TypeScript và chạy `npm run build`. | **P0** |
 | **NFR-DEPLOY-004** | **Khả Năng Hoàn Tác Tức Thì (Instant Rollback)** | Quản trị phiên bản Vercel | Khi phiên bản mới phát sinh lỗi nghiêm trọng sau khi triển khai, quản trị viên có khả năng hoàn tác (Rollback) về phiên bản ổn định trước đó trong vòng **dưới 30 giây** chỉ bằng 1 thao tác nhấn chuột trên Vercel Dashboard. | Bấm nút "Instant Rollback" trên Vercel và kiểm tra phiên bản website. | **P0** |
 | **NFR-DEPLOY-005** | **Cấu Hình Google Apps Script Chuẩn Mực** | Webhook Gateway | Kịch bản Google Apps Script nhận lead bắt buộc triển khai dưới dạng Web App với cấu hình:<br>• *Execute as:* **Tôi (Địa chỉ email của Chị Ly - Me)**.<br>• *Who has access:* **Bất kỳ ai (Anyone)**.<br>Đảm bảo Next.js Serverless gọi được Webhook mà không bị chặn xác thực Google OAuth. | Gửi request POST thử nghiệm vào Webhook URL qua cURL / Swagger UI. | **P0** |
-| **NFR-DEPLOY-006** | **Nghiệm Thu Trước Khi Chạy Chiến Dịch (Promotion Checklist)** | Bàn giao chính thức | Trước khi bàn giao hệ thống phục vụ chiến dịch tuyển sinh, bắt buộc hoàn thành 100% các tiêu chí trong [Checklist Bàn giao Kỹ thuật](../09-handover/technical-handover-checklist.md) (Kiểm tra 2 Sheets, Health Check xanh, thử form, test anti-spam và 1-click revalidate). | Rà soát từng ô kiểm tử trong biên bản bàn giao có xác nhận của TechLead. | **P0** |
+| **NFR-DEPLOY-006** | **Nghiệm Thu Trước Khi Chạy Chiến Dịch (Promotion Checklist)** | Bàn giao chính thức | Trước khi bàn giao hệ thống phục vụ chiến dịch tuyển sinh, bắt buộc hoàn thành 100% các tiêu chí trong [Checklist Bàn giao Kỹ thuật](../09-handover/HANDOVER.md) (Kiểm tra 2 Sheets, Health Check xanh, thử form, test anti-spam và 1-click revalidate). | Rà soát từng ô kiểm tử trong biên bản bàn giao có xác nhận của TechLead. | **P0** |
 
 ---
 
@@ -51,4 +51,4 @@ flowchart LR
 
 ---
 
-[Quay lại Mục lục NFR](README.md) | [Đến Sổ tay Vận hành](../09-handover/client-operations-guide.md)
+[Quay lại Mục lục NFR](README.md) | [Đến Sổ tay Vận hành](../09-handover/HANDOVER.md)

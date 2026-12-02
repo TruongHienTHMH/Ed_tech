@@ -166,7 +166,7 @@ Hệ thống quản lý nội dung M05 hoạt động dựa trên [Kiến trúc 
 
 Hệ thống hỗ trợ 2 kênh vận hành nội dung theo quy tắc [BR-13](../../02-domain/business-rules.md):
 - **Kênh 1 — Apps Script Custom Menu (Khuyến nghị cao):** Sử dụng thanh menu `[🚀 DataWithLy CMS]` do [Module M00](../M00-setup-and-connectivity/README.md) cung cấp để thêm khóa học, thêm buổi học có form nhập liệu tự động validate.
-- **Kênh 2 — Chỉnh sửa trực tiếp trên ô (Direct Cell Edit):** Áp dụng cho sửa lỗi chính tả, thay đổi học phí; kèm theo quy tắc "3 Nên & 3 Không" và hướng dẫn chi tiết tại [Sổ tay Vận hành cho Khách hàng](../../09-handover/client-operations-guide.md).
+- **Kênh 2 — Chỉnh sửa trực tiếp trên ô (Direct Cell Edit):** Áp dụng cho sửa lỗi chính tả, thay đổi học phí; kèm theo quy tắc "3 Nên & 3 Không" và hướng dẫn chi tiết tại [Sổ tay Vận hành cho Khách hàng](../../09-handover/HANDOVER.md).
 
 ### Bộ quy tắc "3 Nên & 3 Không":
 - ✅ **3 NÊN:**

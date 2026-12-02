@@ -164,4 +164,4 @@ Mỗi khi có học viên điền form đăng ký tư vấn trên website:
 
 ---
 
-[Quay lại Mục lục Bàn giao](README.md) | [Đến Checklist Kỹ thuật](technical-handover-checklist.md)
+[Quay lại Mục lục Bàn giao](../README.md) | [Đến Checklist Kỹ thuật](technical-handover-checklist.md)
