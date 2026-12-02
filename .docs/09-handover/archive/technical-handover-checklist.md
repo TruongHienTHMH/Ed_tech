@@ -159,4 +159,4 @@ Hệ thống tiếp nhận Lead được bảo vệ nghiêm ngặt chống lại
 
 ---
 
-[Quay lại Sổ tay Khách hàng](client-operations-guide.md) | [Quay lại Mục lục](README.md)
+[Quay lại Sổ tay Khách hàng](client-operations-guide.md) | [Quay lại Mục lục](../README.md)

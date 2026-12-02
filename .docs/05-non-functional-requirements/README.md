@@ -12,7 +12,7 @@
   - [Biên bản hỏi đáp dự án](../references/project-qa.md)
   - [Bảng yêu cầu nội dung](../references/Website%20LY%20DATA%20-%20content%20to%20fill.xlsx)
   - [Kiến trúc Caching & Chống Memory Leak](../07-architecture/caching-and-memory-optimization.md)
-  - [Sổ tay vận hành cho Khách hàng](../09-handover/client-operations-guide.md)
+  - [Sổ tay vận hành cho Khách hàng](../09-handover/HANDOVER.md)
 
 ---
 

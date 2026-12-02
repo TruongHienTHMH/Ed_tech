@@ -8,7 +8,7 @@
   - [Module Nền tảng M00](../03-modules/M00-setup-and-connectivity/README.md)
   - [Thiết kế API & Swagger OpenAPI](../07-architecture/api-design.md)
   - [Kiến trúc Caching Đa Tầng & Chống Memory Leak](../07-architecture/caching-and-memory-optimization.md)
-  - [Sổ tay vận hành cho Khách hàng](../09-handover/client-operations-guide.md)
+  - [Sổ tay vận hành cho Khách hàng](../09-handover/HANDOVER.md)
 
 ---
 

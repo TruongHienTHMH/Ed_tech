@@ -43,7 +43,7 @@
      + Test `BR-09`: Gửi liên tiếp 4 request từ 1 IP trong 10 giây -> Request thứ 4 phải nhận mã lỗi 429.
      + Test `BR-13`: Kiểm tra logic Soft Delete không làm mất dữ liệu đề cương liên kết.
 2. **Kiểm tra định kỳ bởi Người quản trị:**
-   - Trước khi xuất bản nội dung lên website, người quản trị chạy công cụ **Data Linting** trên menu Google Sheets để đối soát tự động các quy tắc `BR-04`, `BR-05`, `BR-10`, `BR-11` và `BR-13`. Chi tiết xem tại [Sổ tay Vận hành](../09-handover/client-operations-guide.md).
+   - Trước khi xuất bản nội dung lên website, người quản trị chạy công cụ **Data Linting** trên menu Google Sheets để đối soát tự động các quy tắc `BR-04`, `BR-05`, `BR-10`, `BR-11` và `BR-13`. Chi tiết xem tại [Sổ tay Vận hành](../09-handover/HANDOVER.md).
 
 ---
 

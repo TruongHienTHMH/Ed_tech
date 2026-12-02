@@ -8,7 +8,7 @@
   - [Biên bản hỏi đáp dự án](../references/project-qa.md)
   - [Biên bản yêu cầu bổ sung](../references/additional-requirements.md)
   - [Quy tắc Design System & 4-Point Spacing](../07-architecture/design-system-rules.md)
-  - [Sổ tay vận hành cho Khách hàng](../09-handover/client-operations-guide.md)
+  - [Sổ tay vận hành cho Khách hàng](../09-handover/HANDOVER.md)
   - Bản vẽ Figma: `https://www.figma.com/design/epfQwa5s3iMO6toM4Fmmpu/Hien-Ed_TECH?node-id=0-1&m=dev`
 
 ---
@@ -26,7 +26,7 @@
 | **NFR-USABILITY-007** | **Tiếp Cận Chuẩn WCAG 2.1 Cấp độ AA** | Toàn bộ trang web | • Độ tương phản màu chữ Crimson `#8B1D2C` trên nền trắng đạt **>= 4.5:1**.<br>• Hỗ trợ phím `Tab` duyệt tuần tự qua các thành phần tương tác.<br>• Phím `Escape` đóng ngay lập tức bất kỳ Modal nào đang mở. | Công cụ axe DevTools, Lighthouse Accessibility score >= 95 điểm, kiểm thử bàn phím thuần. | **P1** |
 | **NFR-USABILITY-008** | **Chống Giật Khung Hình (Skeleton Loaders)** | Trạng thái tải trang | Tuyệt đối không dùng vòng quay spinner toàn màn hình gây sốt ruột. Sử dụng bộ khung xương giả lập (Skeleton với hiệu ứng `animate-pulse`) giữ nguyên kích thước bố cục, bảo đảm điểm CLS < 0.05. | Làm chậm mạng (Throttling Slow 3G) trong Network tab, quan sát quá trình render layout. | **P1** |
 | **NFR-USABILITY-009** | **Tương Tác Vi Mô (Micro-interactions)** | Khối Code & Đọc bài | • Nút **[Sao chép mã]** ở góc code block SQL/Python đổi sang chữ *"Đã chép!"* trong 2 giây khi bấm.<br>• Dải **Reading Progress Bar** ở đỉnh màn hình tăng giảm mượt mà theo độ cuộn bài viết.<br>• Đề cương môn học mở rộng/thu gọn với hiệu ứng chuyển động nhẹ nhàng. | Thao tác người dùng trực quan trên giao diện desktop và mobile. | **P1** |
-| **NFR-USABILITY-010** | **Công Thái Học Quản Trị (Admin Ergonomics)** | Menu Quản trị CMS | Giao diện quản trị cho Chị Ly trên Google Sheets đạt tiêu chí **"Dễ xài — Dễ hiểu — Logic — Thân thiện"**:<br>• Dropdown chọn khóa học thay vì bắt gõ mã ID.<br>• Tự động chuẩn hóa tiền tệ (`2.990.000` hay `2990000`).<br>• Tự động chuyển đổi xuống dòng bullets `\n` (`Alt+Enter`).<br>• Xóa mềm (Soft Delete) an toàn, có hộp thoại xác nhận. | Thử nghiệm thực tế bởi Chị Ly và Biên tập viên theo [Sổ tay Vận hành](../09-handover/client-operations-guide.md). | **P0** |
+| **NFR-USABILITY-010** | **Công Thái Học Quản Trị (Admin Ergonomics)** | Menu Quản trị CMS | Giao diện quản trị cho Chị Ly trên Google Sheets đạt tiêu chí **"Dễ xài — Dễ hiểu — Logic — Thân thiện"**:<br>• Dropdown chọn khóa học thay vì bắt gõ mã ID.<br>• Tự động chuẩn hóa tiền tệ (`2.990.000` hay `2990000`).<br>• Tự động chuyển đổi xuống dòng bullets `\n` (`Alt+Enter`).<br>• Xóa mềm (Soft Delete) an toàn, có hộp thoại xác nhận. | Thử nghiệm thực tế bởi Chị Ly và Biên tập viên theo [Sổ tay Vận hành](../09-handover/HANDOVER.md). | **P0** |
 
 ---
 
