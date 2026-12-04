@@ -38,7 +38,7 @@ export default function AboutCta() {
                 Đăng ký tư vấn 1-on-1 miễn phí
               </button>
               <Link
-                href="/courses"
+                href="./#courses"
                 className="w-full sm:w-auto px-8 py-3.5 rounded-xl font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/30 backdrop-blur-sm transition-all shadow-sm"
               >
                 Xem chi tiết các khóa học
